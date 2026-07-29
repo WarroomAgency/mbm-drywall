@@ -1,0 +1,276 @@
+---
+import { Image } from 'astro:assets';
+import before from '../assets/before-drywall-remodel-san-diego.jpg';
+import after from '../assets/after-drywall-finished-san-diego.jpg';
+---
+
+<section class="ba section">
+  <div class="wrap ba__grid">
+    <div class="ba__copy" data-reveal>
+      <p class="eyebrow">Before &amp; After</p>
+      <h2>From open studs to a wall you can't find a seam in</h2>
+      <p class="lede">
+        This is the whole job in one frame. Exposed ceiling, patched board and a
+        floor full of debris on one side — flat walls, crisp corners and a
+        surface ready for paint on the other. Drag the handle to see the
+        difference.
+      </p>
+      <ul class="ba__points">
+        <li><span aria-hidden="true"></span>Framing checked and corrected before a single sheet goes up</li>
+        <li><span aria-hidden="true"></span>Seams placed away from door and window corners so they don't crack</li>
+        <li><span aria-hidden="true"></span>Three-coat minimum finish, sanded with vacuum assist</li>
+        <li><span aria-hidden="true"></span>Debris hauled out — the site gets left broom-clean</li>
+      </ul>
+      <a href="/projects" class="arrow-link">
+        See more of our work
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <figure class="ba__figure" data-reveal style="--reveal-delay:120ms">
+      <div class="ba__viewer" data-ba>
+        <div class="ba__layer ba__layer--after">
+          <Image src={after} alt="Finished drywall interior with smooth painted walls, crown molding and recessed lighting" widths={[420, 620, 900]} sizes="(max-width: 900px) 92vw, 560px" quality={80} />
+          <span class="ba__tag ba__tag--after">After</span>
+        </div>
+        <div class="ba__layer ba__layer--before" data-ba-clip>
+          <Image src={before} alt="Interior under construction with exposed ceiling framing, unfinished drywall and scaffolding" widths={[420, 620, 900]} sizes="(max-width: 900px) 92vw, 560px" quality={80} />
+          <span class="ba__tag ba__tag--before">Before</span>
+        </div>
+
+        <div class="ba__handle" data-ba-handle aria-hidden="true">
+          <span class="ba__grip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6M9 6l6 6-6 6" opacity="0"/><path d="M9.5 7L5 12l4.5 5M14.5 7l4.5 5-4.5 5"/></svg>
+          </span>
+        </div>
+
+        <label class="sr-only" for="ba-range">Reveal the before or after photo</label>
+        <input
+          class="ba__range"
+          id="ba-range"
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+          step="0.1"
+          data-ba-range
+          aria-label="Drag to compare before and after"
+        />
+      </div>
+      <figcaption>Interior remodel — North County San Diego</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .ba {
+    background: var(--compound);
+  }
+  .ba__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .ba__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ba__points {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.75rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ba__points li {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 0.7rem;
+    align-items: start;
+    color: var(--slate);
+    font-size: 0.97rem;
+    line-height: 1.55;
+  }
+  .ba__points span {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--red);
+    display: grid;
+    place-items: center;
+    margin-top: 2px;
+  }
+  .ba__points span::after {
+    content: '';
+    width: 10px;
+    height: 5px;
+    border-left: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+
+  .ba__figure {
+    margin: 0;
+  }
+  .ba__viewer {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    max-height: 640px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    user-select: none;
+    touch-action: pan-y;
+    --pos: 50%;
+  }
+  @media (min-width: 901px) {
+    .ba__viewer {
+      aspect-ratio: 4 / 4.4;
+    }
+  }
+  .ba__layer {
+    position: absolute;
+    inset: 0;
+  }
+  .ba__layer :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .ba__layer--before {
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+
+  .ba__tag {
+    position: absolute;
+    top: 1rem;
+    padding: 0.34rem 0.75rem;
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    border-radius: 3px;
+    backdrop-filter: blur(4px);
+  }
+  .ba__tag--before {
+    left: 1rem;
+    background: rgba(14, 17, 22, 0.8);
+  }
+  .ba__tag--after {
+    right: 1rem;
+    background: var(--red);
+  }
+
+  .ba__handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 3px;
+    background: #fff;
+    transform: translateX(-50%);
+    box-shadow: 0 0 14px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+  .ba__grip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    color: var(--ink);
+  }
+  .ba__grip svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .ba__range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+  .ba__range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 56px;
+    height: 100%;
+    cursor: ew-resize;
+  }
+  .ba__range::-moz-range-thumb {
+    width: 56px;
+    height: 100%;
+    border: 0;
+    cursor: ew-resize;
+  }
+  .ba__range:focus-visible ~ .ba__handle .ba__grip {
+    outline: 3px solid var(--red);
+    outline-offset: 3px;
+  }
+
+  figcaption {
+    margin-top: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--slate-2);
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ba]').forEach((viewer) => {
+    const range = viewer.querySelector<HTMLInputElement>('[data-ba-range]');
+    if (!range) return;
+
+    const set = (v: number) => viewer.style.setProperty('--pos', `${v}%`);
+    range.addEventListener('input', () => set(parseFloat(range.value)));
+
+    // Nudge the handle once on first view so people notice it's draggable.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            io.disconnect();
+            const from = 50;
+            const to = 72;
+            const dur = 900;
+            const start = performance.now();
+            const step = (now: number) => {
+              const t = Math.min((now - start) / dur, 1);
+              const eased =
+                t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+              // out and back
+              const wave = Math.sin(eased * Math.PI);
+              const v = from + (to - from) * wave;
+              set(v);
+              range.value = String(v);
+              if (t < 1) requestAnimationFrame(step);
+            };
+            setTimeout(() => requestAnimationFrame(step), 450);
+          });
+        },
+        { threshold: 0.45 }
+      );
+      io.observe(viewer);
+    }
+  });
+</script>

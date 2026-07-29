@@ -1,0 +1,207 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CTABand from '../components/CTABand.astro';
+import FAQ from '../components/FAQ.astro';
+import heroImg from '../assets/new-construction-exterior-north-county.jpg';
+import { cities, business, services } from '../data/site.js';
+
+const crumbs = [
+  { name: 'Home', url: `${business.url}/` },
+  { name: 'Service Areas', url: `${business.url}/service-areas` },
+];
+
+const areaFaqs = [
+  {
+    q: 'What areas does MBM Drywall cover?',
+    a: 'North County San Diego is our core: Escondido, San Marcos, Vista, Carlsbad, Oceanside, Poway, Rancho Bernardo, Encinitas, Ramona, Valley Center and Fallbrook. We also take work throughout the City of San Diego as the schedule allows.',
+  },
+  {
+    q: 'Is there a travel charge for jobs outside Escondido?',
+    a: 'No. Everywhere listed on this page is inside our normal service radius and priced the same. If you are further out, call and ask — we will tell you honestly whether it makes sense.',
+  },
+  {
+    q: 'Do you work outside San Diego County?',
+    a: 'Occasionally, for larger projects or long-standing clients. Give us the address and scope and we will tell you straight away whether we can take it on.',
+  },
+];
+---
+
+<Base
+  title="Drywall Service Areas | North County San Diego | MBM Drywall"
+  description="MBM Drywall serves Escondido, San Marcos, Vista, Carlsbad, Oceanside, Poway, Encinitas, Ramona, Fallbrook and San Diego. Free estimates."
+  canonical="/service-areas"
+  breadcrumbs={crumbs}
+  faqs={areaFaqs}
+>
+  <PageHero
+    eyebrow="Service areas"
+    title="Where MBM Drywall works"
+    sub="Based in Escondido, covering North County San Diego and beyond. No travel surcharge anywhere on this list."
+    image={heroImg}
+    imageAlt="New construction home in North County San Diego"
+    breadcrumbs={crumbs}
+  />
+
+  <section class="sa section">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <p class="eyebrow">{cities.length} cities</p>
+        <h2>Pick your city</h2>
+        <p class="lede">
+          Each page covers what we do locally, the neighborhoods we work in and
+          the quirks of the housing stock there. If you do not see your city,
+          call — the answer is usually still yes.
+        </p>
+      </div>
+
+      <ul class="sa__grid">
+        {cities.map((c, i) => (
+          <li data-reveal style={`--reveal-delay:${(i % 3) * 70}ms`}>
+            <a href={`/drywall-contractor/${c.slug}`}>
+              <span class="sa__pin" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+              {c.zips?.length > 0 && <span class="sa__zips">{c.zips.join(' · ')}</span>}
+              <span class="sa__more">
+                Drywall in {c.name}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sax section-sm surface-muted">
+    <div class="wrap">
+      <div class="sec-head center" data-reveal>
+        <p class="eyebrow center">Services everywhere we go</p>
+        <h2>The same work, whichever city you're in</h2>
+      </div>
+      <ul class="sax__list" data-reveal>
+        {services.map((s) => (
+          <li><a href={`/services/${s.slug}`}>{s.name}</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <FAQ items={areaFaqs} heading="Service area questions" />
+
+  <CTABand />
+</Base>
+
+<style>
+  .sa__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1.1rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .sa__grid a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.75rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
+      border-color 0.25s var(--ease);
+  }
+  .sa__grid a:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+  }
+  .sa__pin {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius);
+    background: var(--compound);
+    color: var(--red);
+    margin-bottom: 1.1rem;
+    transition: background 0.25s var(--ease), color 0.25s var(--ease);
+  }
+  .sa__grid a:hover .sa__pin {
+    background: var(--red);
+    color: #fff;
+  }
+  .sa__pin svg {
+    width: 22px;
+    height: 22px;
+  }
+  .sa__grid h3 {
+    color: var(--ink);
+    margin-bottom: 0.55rem;
+  }
+  .sa__grid p {
+    flex: 1;
+    font-size: 0.91rem;
+    line-height: 1.6;
+    color: var(--slate);
+    margin-bottom: 1rem;
+  }
+  .sa__zips {
+    font-size: 0.78rem;
+    color: var(--mute);
+    margin-bottom: 1rem;
+    letter-spacing: 0.02em;
+  }
+  .sa__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .sa__more svg {
+    width: 13px;
+    height: 13px;
+    transition: transform 0.2s var(--ease);
+  }
+  .sa__grid a:hover .sa__more svg {
+    transform: translateX(4px);
+  }
+
+  .sax__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .sax__list a {
+    display: inline-block;
+    padding: 0.65rem 1.25rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--slate);
+    text-decoration: none;
+    transition: all 0.2s var(--ease);
+  }
+  .sax__list a:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+</style>

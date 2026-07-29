@@ -1,0 +1,201 @@
+---
+// Latin subsets only — Inter's variable CSS carries unicode-range so the
+// non-latin files are never requested.
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource/archivo/latin-700.css';
+import '@fontsource/archivo/latin-800.css';
+import '../styles/global.css';
+
+import interWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import archivoWoff2 from '@fontsource/archivo/files/archivo-latin-800-normal.woff2?url';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StickyCallBar from '../components/StickyCallBar.astro';
+import Schema from '../components/Schema.astro';
+import { business } from '../data/site.js';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path only, e.g. "/services/insulation" */
+  canonical?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  schemaType?: 'home' | 'service' | 'city' | 'page';
+  breadcrumbs?: { name: string; url: string }[];
+  faqs?: { q: string; a: string }[];
+  serviceName?: string;
+  areaName?: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  ogImage = '/og-image.jpg',
+  noindex = false,
+  schemaType = 'page',
+  breadcrumbs = [],
+  faqs = [],
+  serviceName,
+  areaName,
+} = Astro.props;
+
+const path = canonical ?? Astro.url.pathname;
+const canonicalUrl = new URL(path, business.url).href.replace(/\/$/, '') || business.url;
+const canonicalHref = path === '/' ? business.url + '/' : canonicalUrl;
+const ogUrl = new URL(ogImage, business.url).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Marks the document as JS-capable so scroll-reveal styles only apply
+      // when there is something around to un-hide them again.
+      document.documentElement.classList.add('js');
+    </script>
+
+    <link rel="preload" href={interWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivoWoff2} as="font" type="font/woff2" crossorigin />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalHref} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
+
+    <meta name="author" content={business.name} />
+    <meta name="theme-color" content="#0e1116" />
+    <meta name="format-detection" content="telephone=yes" />
+
+    <!-- Local / geo signals -->
+    <meta name="geo.region" content="US-CA" />
+    <meta name="geo.placename" content="Escondido, California" />
+    <meta name="geo.position" content={`${business.latitude};${business.longitude}`} />
+    <meta name="ICBM" content={`${business.latitude}, ${business.longitude}`} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalHref} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${business.name} — ${business.tagline}`} />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <Schema
+      type={schemaType}
+      name={title}
+      description={description}
+      url={canonicalHref}
+      breadcrumbs={breadcrumbs}
+      faqs={faqs}
+      serviceName={serviceName}
+      areaName={areaName}
+    />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <StickyCallBar />
+
+    <script>
+      // ---- Scroll reveal -------------------------------------------------
+      const reveal = () => {
+        const els = document.querySelectorAll('[data-reveal]:not(.is-in)');
+        if (!els.length) return;
+        if (
+          !('IntersectionObserver' in window) ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          els.forEach((el) => el.classList.add('is-in'));
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+        );
+        els.forEach((el) => io.observe(el));
+      };
+
+      // ---- Count-up numbers ----------------------------------------------
+      const counters = () => {
+        const nodes = document.querySelectorAll<HTMLElement>('[data-count]');
+        if (!nodes.length) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          nodes.forEach((n) => (n.textContent = n.dataset.count || ''));
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const el = entry.target as HTMLElement;
+              io.unobserve(el);
+              const raw = el.dataset.count || '';
+              const num = parseFloat(raw.replace(/[^\d.]/g, ''));
+              if (!isFinite(num)) {
+                el.textContent = raw;
+                return;
+              }
+              const prefix = raw.slice(0, raw.search(/[\d]/));
+              const suffix = raw.slice(raw.search(/[\d]/)).replace(/[\d.,]/g, '');
+              const dur = 1400;
+              const start = performance.now();
+              const tick = (now: number) => {
+                const t = Math.min((now - start) / dur, 1);
+                const eased = 1 - Math.pow(1 - t, 3);
+                const val = Math.round(num * eased);
+                el.textContent = `${prefix}${val.toLocaleString('en-US')}${suffix}`;
+                if (t < 1) requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            });
+          },
+          { threshold: 0.4 }
+        );
+        nodes.forEach((n) => io.observe(n));
+      };
+
+      const init = () => {
+        reveal();
+        counters();
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    </script>
+  </body>
+</html>

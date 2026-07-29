@@ -1,0 +1,309 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceGrid from '../../components/ServiceGrid.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTABand from '../../components/CTABand.astro';
+import AreaStrip from '../../components/AreaStrip.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import Icon from '../../components/Icon.astro';
+import { services, business, cities } from '../../data/site.js';
+
+export function getStaticPaths() {
+  return services.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+const { service } = Astro.props;
+
+const heroMap: Record<string, string> = {
+  'drywall-installation': 'drywall-ceiling-installation.jpg',
+  'drywall-finishing-taping': 'finished-kitchen-smooth-walls.jpg',
+  'metal-stud-framing': 'metal-stud-framing-fireplace-wall.jpg',
+  insulation: 'wood-framing-remodel-rough-in.jpg',
+  'drywall-repair': 'wood-framing-remodel-rough-in.jpg',
+  'popcorn-ceiling-removal': 'drywall-ceiling-installation.jpg',
+};
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/*.{jpg,jpeg,png,webp}',
+  { eager: true }
+);
+const heroImg =
+  images[`../../assets/${heroMap[service.slug] ?? 'finished-kitchen-smooth-walls.jpg'}`]
+    ?.default;
+
+const crumbs = [
+  { name: 'Home', url: `${business.url}/` },
+  { name: 'Services', url: `${business.url}/services` },
+  { name: service.name, url: `${business.url}/services/${service.slug}` },
+];
+---
+
+<Base
+  title={service.metaTitle}
+  description={service.metaDescription}
+  canonical={`/services/${service.slug}`}
+  schemaType="service"
+  serviceName={service.name}
+  breadcrumbs={crumbs}
+  faqs={service.faqs}
+>
+  <PageHero
+    eyebrow={service.short}
+    title={service.h1}
+    sub={service.excerpt}
+    image={heroImg}
+    imageAlt={`${service.name} work by MBM Drywall in North County San Diego`}
+    breadcrumbs={crumbs}
+  />
+
+  <section class="sp section">
+    <div class="wrap sp__grid">
+      <article class="sp__body prose" data-reveal>
+        <p class="sp__intro">{service.intro}</p>
+        {service.body.map((block) => (
+          <>
+            <h2>{block.h2}</h2>
+            {block.p.map((para) => (<p>{para}</p>))}
+          </>
+        ))}
+
+        <div class="sp__cities">
+          <h2>Where we do this work</h2>
+          <p>
+            {service.name} throughout North County San Diego and the surrounding
+            area. Pick your city for local detail:
+          </p>
+          <ul>
+            {cities.map((c) => (
+              <li><a href={`/drywall-contractor/${c.slug}`}>{c.name}</a></li>
+            ))}
+          </ul>
+        </div>
+      </article>
+
+      <aside class="sp__aside">
+        <div class="sp__card" data-reveal>
+          <span class="sp__card-icon"><Icon name={service.icon} /></span>
+          <h2>What's included</h2>
+          <ul class="sp__bullets">
+            {service.bullets.map((b) => (
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                {b}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="sp__contact" data-reveal style="--reveal-delay:80ms">
+          <p class="sp__contact-kicker">Free estimate</p>
+          <h2>Talk to Diego directly</h2>
+          <p>No call center, no commissioned salesperson. Call, text or send a photo.</p>
+          <a href={`tel:${business.phoneRaw}`} class="sp__contact-phone">{business.phone}</a>
+          <a href="/contact" class="btn btn--block">Request an estimate</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <FAQ
+    items={service.faqs}
+    heading={`${service.name} — common questions`}
+    intro="The questions we get asked most about this service. Anything else, just call."
+  />
+
+  <section class="sp__form section surface-muted">
+    <div class="wrap sp__form-grid">
+      <div data-reveal>
+        <p class="eyebrow">Get started</p>
+        <h2>Tell us about your {service.name.toLowerCase()} project</h2>
+        <p class="lede">
+          Three quick steps and a couple of photos. Most quotes go out within 24
+          hours, and there is never any pressure attached.
+        </p>
+      </div>
+      <div data-reveal style="--reveal-delay:100ms">
+        <QuoteForm defaultService={service.slug} />
+      </div>
+    </div>
+  </section>
+
+  <ServiceGrid
+    currentSlug={service.slug}
+    eyebrow="Also from MBM"
+    heading="Other services we handle"
+    intro="One crew across the whole interior package means fewer handoffs and no finger-pointing between trades."
+    showAll={false}
+  />
+
+  <AreaStrip />
+  <CTABand />
+</Base>
+
+<style>
+  .sp__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: clamp(2rem, 1rem + 4vw, 4rem);
+    align-items: start;
+  }
+  @media (max-width: 950px) {
+    .sp__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sp__intro {
+    font-size: var(--fs-xl) !important;
+    line-height: 1.5 !important;
+    color: var(--ink) !important;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 2rem !important;
+  }
+
+  .sp__cities {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .sp__cities ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin-top: 1rem;
+  }
+  .sp__cities a {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    background: var(--compound);
+    border-radius: 100px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--slate);
+    text-decoration: none;
+    transition: all 0.18s var(--ease);
+  }
+  .sp__cities a:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .sp__aside {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 951px) {
+    .sp__aside {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+
+  .sp__card {
+    padding: 1.75rem;
+    background: var(--compound);
+    border-radius: var(--radius-lg);
+  }
+  .sp__card-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius);
+    background: var(--red);
+    color: #fff;
+    margin-bottom: 1.1rem;
+  }
+  .sp__card-icon :global(svg) {
+    width: 24px;
+    height: 24px;
+  }
+  .sp__card h2 {
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+  }
+  .sp__bullets {
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .sp__bullets li {
+    display: grid;
+    grid-template-columns: 17px 1fr;
+    gap: 0.6rem;
+    align-items: start;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--slate);
+  }
+  .sp__bullets svg {
+    width: 17px;
+    height: 17px;
+    color: var(--red);
+    margin-top: 3px;
+  }
+
+  .sp__contact {
+    padding: 1.75rem;
+    background: var(--ink);
+    color: #fff;
+    border-radius: var(--radius-lg);
+  }
+  .sp__contact-kicker {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--red-hot);
+    margin-bottom: 0.6rem;
+  }
+  .sp__contact h2 {
+    font-size: 1.25rem;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+  .sp__contact p {
+    font-size: 0.9rem;
+    color: #9fabb9;
+    line-height: 1.6;
+    margin-bottom: 1.1rem;
+  }
+  .sp__contact-phone {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: #fff;
+    text-decoration: none;
+    margin-bottom: 1.1rem;
+  }
+  .sp__contact-phone:hover {
+    color: var(--red-hot);
+  }
+
+  .sp__form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 1rem + 4vw, 4rem);
+    align-items: start;
+  }
+  @media (max-width: 950px) {
+    .sp__form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

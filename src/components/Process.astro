@@ -1,0 +1,140 @@
+---
+import { process, business } from '../data/site.js';
+---
+
+<section class="proc section surface-dark noise">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="eyebrow on-dark">How it works</p>
+      <h2>No mystery, no runaround</h2>
+      <p class="lede on-dark">
+        You should know what happens next at every stage. Here is exactly how a
+        job goes from your first call to the final walkthrough.
+      </p>
+    </div>
+
+    <ol class="proc__list">
+      {process.map((p, i) => (
+        <li class="proc__item" data-reveal style={`--reveal-delay:${i * 90}ms`}>
+          <span class="proc__step">{p.step}</span>
+          <div class="proc__body">
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="proc__cta" data-reveal>
+      <div>
+        <h3>Ready for step one?</h3>
+        <p>Call, text or send photos. Estimates are free and Diego walks the job himself.</p>
+      </div>
+      <div class="btn-row">
+        <a href={`tel:${business.phoneRaw}`} class="btn">{business.phone}</a>
+        <a href="/contact" class="btn btn--ghost-light">Send photos instead</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .proc {
+    position: relative;
+    overflow: hidden;
+  }
+  .proc > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .proc__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: step;
+    border-top: 1px solid var(--line-dark);
+  }
+  .proc__item {
+    position: relative;
+    padding: 2rem 1.5rem 2rem 0;
+    border-right: 1px solid var(--line-dark);
+  }
+  .proc__item:last-child {
+    border-right: 0;
+  }
+  @media (max-width: 900px) {
+    .proc__item {
+      border-right: 0;
+      border-bottom: 1px solid var(--line-dark);
+      padding: 1.6rem 0;
+    }
+    .proc__item:last-child {
+      border-bottom: 0;
+    }
+  }
+  .proc__item::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--red);
+    transition: width 0.6s var(--ease);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .proc__item.is-in::before {
+    width: 100%;
+  }
+  @media (max-width: 900px) {
+    .proc__item::before {
+      display: none;
+    }
+  }
+
+  .proc__step {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--red-hot);
+    margin-bottom: 1rem;
+  }
+  .proc__body h3 {
+    font-size: 1.12rem;
+    margin-bottom: 0.6rem;
+    padding-right: 0.5rem;
+  }
+  .proc__body p {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: #9fabb9;
+    padding-right: 1rem;
+  }
+
+  .proc__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    background: var(--ink-3);
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius-lg);
+  }
+  .proc__cta h3 {
+    font-size: 1.4rem;
+    margin-bottom: 0.35rem;
+  }
+  .proc__cta p {
+    color: #9fabb9;
+    font-size: 0.95rem;
+  }
+</style>

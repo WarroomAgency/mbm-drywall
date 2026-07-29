@@ -1,0 +1,285 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ServiceGrid from '../components/ServiceGrid.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import Process from '../components/Process.astro';
+import ProjectGallery from '../components/ProjectGallery.astro';
+import Reviews from '../components/Reviews.astro';
+import FAQ from '../components/FAQ.astro';
+import CTABand from '../components/CTABand.astro';
+import AreaStrip from '../components/AreaStrip.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import familyImg from '../assets/diego-montes-family-mbm-drywall.jpg';
+import { business, faqs, featuredSlugs } from '../data/site.js';
+---
+
+<Base
+  title="Drywall Contractor Escondido & North County | MBM Drywall"
+  description="Family owned drywall contractor in Escondido serving North County San Diego. Installation, taping, finishing, framing, insulation and repair. Free estimates."
+  canonical="/"
+  schemaType="home"
+  faqs={faqs}
+>
+  <Hero />
+
+  <ServiceGrid
+    slugs={featuredSlugs}
+    heading="Everything from the studs to the final sand"
+    intro="Insulation, framing, hanging and finishing handled by one crew — so nothing falls through the gap between subcontractors and one company is accountable for the finished wall."
+  />
+
+  <BeforeAfter />
+
+  <!-- ---------------- Our story ---------------- -->
+  <section class="story section">
+    <div class="wrap story__grid">
+      <figure class="story__figure" data-reveal>
+        <Image
+          src={familyImg}
+          alt="Diego Montes, owner of MBM Drywall, with his family in North County San Diego"
+          widths={[420, 680, 1000]}
+          sizes="(max-width: 900px) 92vw, 440px"
+          quality={80}
+        />
+        <figcaption>
+          <strong>Diego Montes</strong>
+          <span>Owner, MBM Drywall</span>
+        </figcaption>
+      </figure>
+
+      <div class="story__copy" data-reveal style="--reveal-delay:100ms">
+        <p class="eyebrow">Our story</p>
+        <h2>A family business, not a call center</h2>
+        <p class="lede">
+          MBM Drywall is family owned and operated out of Escondido, California.
+          Insulation, metal stud framing, drywall installation and finishing —
+          clean, high-quality craftsmanship at competitive rates, backed by more
+          than {business.yearsExperience} years of in-field experience.
+        </p>
+        <p>
+          When you call MBM, you talk to Diego. He walks the job, writes the
+          quote and runs the crew. That is the whole reason the work is
+          consistent: there is no layer between the person who promised you
+          something and the people holding the trowels.
+        </p>
+        <p>
+          The name on the truck belongs to a family that lives here. That tends
+          to concentrate the mind about doing right by the neighbors.
+        </p>
+
+        <ul class="story__facts">
+          <li><strong>Escondido</strong><span>Home base since day one</span></li>
+          <li><strong>Residential &amp; commercial</strong><span>Remodels to tenant improvements</span></li>
+          <li><strong>English &amp; Spanish</strong><span>Hablamos español</span></li>
+        </ul>
+
+        <a href="/about" class="btn btn--ghost">More about MBM Drywall</a>
+      </div>
+    </div>
+  </section>
+
+  <Process />
+
+  <ProjectGallery limit={3} />
+
+  <Reviews />
+
+  <!-- ---------------- Quote form ---------------- -->
+  <section class="quote section" id="quote">
+    <div class="wrap quote__grid">
+      <div class="quote__copy" data-reveal>
+        <p class="eyebrow">Free estimate</p>
+        <h2>Get a real number, not a guess</h2>
+        <p class="lede">
+          Three quick steps. Add a couple of photos of the space and we can
+          usually get you a firm figure within a day — no obligation and no
+          sales pressure.
+        </p>
+        <ul class="quote__list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            Diego walks the job himself — no commissioned salesperson
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            Written quote with a day-by-day schedule
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            Typically back to you within 24 hours
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            Small repairs welcome — no minimum runaround
+          </li>
+        </ul>
+        <div class="quote__or">
+          <span>Rather just talk?</span>
+          <a href={`tel:${business.phoneRaw}`}>{business.phone}</a>
+        </div>
+      </div>
+
+      <div data-reveal style="--reveal-delay:120ms">
+        <QuoteForm />
+      </div>
+    </div>
+  </section>
+
+  <FAQ items={faqs} />
+
+  <AreaStrip />
+
+  <CTABand />
+</Base>
+
+<style>
+  /* ---- story ---- */
+  .story__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .story__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .story__figure {
+    position: relative;
+    margin: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .story__figure :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 30%;
+  }
+  .story__figure figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 3rem 1.4rem 1.25rem;
+    background: linear-gradient(to top, rgba(10, 13, 18, 0.92), transparent);
+    color: #fff;
+  }
+  .story__figure strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+  .story__figure span {
+    font-size: 0.84rem;
+    color: #b6c1cd;
+  }
+
+  .story__copy p:not(.lede):not(.eyebrow) {
+    color: var(--slate);
+    margin-top: 1rem;
+    line-height: 1.7;
+  }
+
+  .story__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0;
+  }
+  .story__facts li {
+    background: #fff;
+    padding: 1.1rem 1.2rem;
+  }
+  .story__facts strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 0.15rem;
+  }
+  .story__facts span {
+    font-size: 0.83rem;
+    color: var(--slate-2);
+  }
+
+  /* ---- quote ---- */
+  .quote {
+    background: var(--compound);
+  }
+  .quote__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 1rem + 4vw, 4rem);
+    align-items: start;
+  }
+  @media (max-width: 950px) {
+    .quote__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (min-width: 951px) {
+    .quote__copy {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+  .quote__list {
+    display: grid;
+    gap: 0.7rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0;
+  }
+  .quote__list li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 0.7rem;
+    align-items: start;
+    font-size: 0.96rem;
+    color: var(--slate);
+  }
+  .quote__list svg {
+    width: 20px;
+    height: 20px;
+    color: var(--red);
+    margin-top: 2px;
+  }
+  .quote__or {
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .quote__or span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--slate-2);
+  }
+  .quote__or a {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .quote__or a:hover {
+    color: var(--red);
+  }
+</style>

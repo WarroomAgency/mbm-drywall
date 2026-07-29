@@ -1,0 +1,193 @@
+---
+import { business, services, cities } from '../data/site.js';
+
+interface Props {
+  type?: 'home' | 'service' | 'city' | 'page';
+  name?: string;
+  description?: string;
+  url?: string;
+  breadcrumbs?: { name: string; url: string }[];
+  faqs?: { q: string; a: string }[];
+  serviceName?: string;
+  areaName?: string;
+}
+
+const {
+  type = 'page',
+  name,
+  description,
+  url,
+  breadcrumbs = [],
+  faqs = [],
+  serviceName,
+  areaName,
+} = Astro.props;
+
+const site = business.url;
+const orgId = `${site}/#organization`;
+const localBizId = `${site}/#localbusiness`;
+const websiteId = `${site}/#website`;
+
+const openingHours = business.hours.map((h) => ({
+  '@type': 'OpeningHoursSpecification',
+  dayOfWeek: h.days,
+  opens: h.open,
+  closes: h.close,
+}));
+
+// -- LocalBusiness / HomeAndConstructionBusiness -------------------------
+const localBusiness = {
+  '@type': ['HomeAndConstructionBusiness', 'GeneralContractor'],
+  '@id': localBizId,
+  name: business.name,
+  legalName: business.legalName,
+  description:
+    'Family owned and operated drywall contractor serving Escondido and North County San Diego. Drywall installation, taping and finishing, metal stud framing, insulation, repair and popcorn ceiling removal.',
+  url: site,
+  telephone: business.phoneRaw,
+  email: business.email,
+  image: `${site}/og-image.jpg`,
+  logo: { '@type': 'ImageObject', '@id': `${site}/#logo`, url: `${site}/logo.png` },
+  priceRange: '$$',
+  foundingDate: String(business.foundedYear),
+  founder: { '@type': 'Person', name: business.owner },
+  slogan: business.tagline,
+  knowsLanguage: ['en', 'es'],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: business.city,
+    addressRegion: business.region,
+    postalCode: business.postalCode,
+    addressCountry: business.country,
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: business.latitude,
+    longitude: business.longitude,
+  },
+  areaServed: cities.map((c) => ({
+    '@type': 'City',
+    name: c.name,
+    containedInPlace: { '@type': 'AdministrativeArea', name: 'San Diego County, California' },
+  })),
+  serviceArea: {
+    '@type': 'GeoCircle',
+    geoMidpoint: {
+      '@type': 'GeoCoordinates',
+      latitude: business.latitude,
+      longitude: business.longitude,
+    },
+    geoRadius: '48000',
+  },
+  openingHoursSpecification: openingHours,
+  sameAs: [business.social.facebook, business.social.instagram, business.googleReviewsUrl].filter(Boolean),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Drywall Services',
+    itemListElement: services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        name: s.name,
+        description: s.excerpt,
+        url: `${site}/services/${s.slug}`,
+      },
+    })),
+  },
+  potentialAction: {
+    '@type': 'ReserveAction',
+    name: 'Request a free estimate',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${site}/contact`,
+      actionPlatform: [
+        'http://schema.org/DesktopWebPlatform',
+        'http://schema.org/MobileWebPlatform',
+      ],
+    },
+  },
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': websiteId,
+  url: site,
+  name: business.name,
+  publisher: { '@id': localBizId },
+  inLanguage: 'en-US',
+};
+
+const graph: any[] = [localBusiness, website];
+
+// -- Breadcrumbs ---------------------------------------------------------
+if (breadcrumbs.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#breadcrumb`,
+    itemListElement: breadcrumbs.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: b.name,
+      item: b.url,
+    })),
+  });
+}
+
+// -- Service page --------------------------------------------------------
+if (type === 'service' && serviceName) {
+  graph.push({
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: serviceName,
+    description,
+    url,
+    serviceType: serviceName,
+    provider: { '@id': localBizId },
+    areaServed: cities.map((c) => ({ '@type': 'City', name: c.name })),
+    audience: { '@type': 'Audience', audienceType: 'Homeowners and commercial property owners' },
+  });
+}
+
+// -- City page -----------------------------------------------------------
+if (type === 'city' && areaName) {
+  graph.push({
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: `Drywall Contractor in ${areaName}`,
+    description,
+    url,
+    serviceType: 'Drywall contractor',
+    provider: { '@id': localBizId },
+    areaServed: { '@type': 'City', name: areaName, address: { '@type': 'PostalAddress', addressLocality: areaName, addressRegion: 'CA', addressCountry: 'US' } },
+  });
+}
+
+// -- FAQ -----------------------------------------------------------------
+if (faqs.length) {
+  graph.push({
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+
+// -- WebPage -------------------------------------------------------------
+graph.push({
+  '@type': type === 'home' ? 'WebPage' : 'WebPage',
+  '@id': `${url}#webpage`,
+  url,
+  name,
+  description,
+  isPartOf: { '@id': websiteId },
+  about: { '@id': localBizId },
+  inLanguage: 'en-US',
+});
+
+const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />

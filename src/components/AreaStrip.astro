@@ -1,0 +1,101 @@
+---
+import { cities } from '../data/site.js';
+
+interface Props {
+  currentSlug?: string;
+  heading?: string;
+}
+const {
+  currentSlug,
+  heading = 'Serving all of North County San Diego',
+} = Astro.props;
+
+const list = cities.filter((c) => c.slug !== currentSlug);
+---
+
+<section class="area section-sm">
+  <div class="wrap">
+    <div class="area__head" data-reveal>
+      <div>
+        <p class="eyebrow">Service area</p>
+        <h2>{heading}</h2>
+      </div>
+      <p class="area__note">
+        Based in Escondido, working across the county. Not sure if we reach you?
+        Call — the answer is usually yes.
+      </p>
+    </div>
+
+    <ul class="area__list" data-reveal>
+      {list.map((c) => (
+        <li>
+          <a href={`/drywall-contractor/${c.slug}`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            {c.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .area {
+    background: var(--compound);
+    border-top: 1px solid var(--line);
+  }
+  .area__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .area__head h2 {
+    font-size: var(--fs-2xl);
+  }
+  .area__note {
+    max-width: 34ch;
+    font-size: 0.92rem;
+    color: var(--slate);
+  }
+
+  .area__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .area__list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.62rem 1.1rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--slate);
+    text-decoration: none;
+    transition: all 0.2s var(--ease);
+  }
+  .area__list a:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .area__list svg {
+    width: 15px;
+    height: 15px;
+    color: var(--red);
+    transition: color 0.2s;
+  }
+  .area__list a:hover svg {
+    color: #fff;
+  }
+</style>

@@ -1,0 +1,109 @@
+---
+import { business } from '../data/site.js';
+
+interface Props {
+  title?: string;
+  sub?: string;
+  variant?: 'dark' | 'red';
+}
+const {
+  title = "Let's talk about your project",
+  sub = 'Free estimates across North County San Diego. Call, text, or send a few photos and we will get you a real number — usually within 24 hours.',
+  variant = 'red',
+} = Astro.props;
+
+const waText = encodeURIComponent(
+  "Hi Diego, I found MBM Drywall online and I'd like a quote on a drywall job."
+);
+---
+
+<section class:list={['cta', `cta--${variant}`, 'noise']}>
+  <div class="wrap cta__inner">
+    <div class="cta__copy" data-reveal>
+      <h2>{title}</h2>
+      <p>{sub}</p>
+    </div>
+    <div class="cta__actions" data-reveal style="--reveal-delay:90ms">
+      <a href={`tel:${business.phoneRaw}`} class="cta__phone">
+        <span>Call or text</span>
+        <strong>{business.phone}</strong>
+      </a>
+      <div class="btn-row">
+        <a href="/contact" class="btn btn--dark btn--lg">Get a Free Estimate</a>
+        <a
+          href={`https://wa.me/${business.phoneDigits}?text=${waText}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn--ghost-light btn--lg cta__wa"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.1l-1 1.2c-.2.2-.4.3-.7.1a8.2 8.2 0 01-2.4-1.5 9 9 0 01-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5s0-.4 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.5 4.9.8.3 1.4.5 1.8.7.8.2 1.5.2 2 .1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4M12 21.8h-.1a9.7 9.7 0 01-4.9-1.3l-.4-.2-3.7 1 1-3.6-.2-.4a9.7 9.7 0 01-1.5-5.2C2.2 6.7 6.6 2.3 12 2.3a9.7 9.7 0 016.9 2.9 9.6 9.6 0 012.9 6.9c0 5.4-4.4 9.7-9.8 9.7M20.5 3.5A11.6 11.6 0 0012 0C5.6 0 .4 5.2.4 11.7c0 2 .5 4 1.5 5.8L.3 24l6.6-1.7a11.6 11.6 0 005.1 1.3c6.5 0 11.7-5.2 11.7-11.7 0-3.1-1.2-6-3.4-8.2"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+  }
+  .cta--red {
+    background: linear-gradient(120deg, var(--red-deep), var(--red) 55%, #d4242f);
+  }
+  .cta--dark {
+    background: var(--ink);
+  }
+  .cta__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+    padding-block: clamp(2.75rem, 2rem + 4vw, 4.75rem);
+  }
+  .cta__copy {
+    max-width: 40ch;
+  }
+  .cta__copy h2 {
+    font-size: var(--fs-3xl);
+    color: #fff;
+    margin-bottom: 0.75rem;
+  }
+  .cta__copy p {
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.65;
+  }
+  .cta__actions {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .cta__phone {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: #fff;
+  }
+  .cta__phone span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .cta__phone strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 2.7rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+  .cta__wa svg {
+    width: 1.05em;
+    height: 1.05em;
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+import Base from './Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { business } from '../data/site.js';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  heading: string;
+  updated: string;
+}
+const { title, description, canonical, heading, updated } = Astro.props;
+
+const crumbs = [
+  { name: 'Home', url: `${business.url}/` },
+  { name: heading, url: `${business.url}${canonical}` },
+];
+---
+
+<Base title={title} description={description} canonical={canonical} breadcrumbs={crumbs}>
+  <PageHero title={heading} breadcrumbs={crumbs} showCta={false} />
+  <section class="legal section">
+    <div class="wrap-narrow">
+      <p class="legal__updated">Last updated: {updated}</p>
+      <div class="prose legal__body">
+        <slot />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal__updated {
+    font-size: 0.85rem;
+    color: var(--slate-2);
+    padding-bottom: 1.25rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .legal__body :global(h2) {
+    font-size: var(--fs-xl);
+  }
+  .legal__body :global(p),
+  .legal__body :global(li) {
+    font-size: 1rem;
+  }
+</style>

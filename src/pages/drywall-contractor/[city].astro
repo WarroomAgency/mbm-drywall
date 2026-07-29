@@ -1,0 +1,487 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProjectGallery from '../../components/ProjectGallery.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTABand from '../../components/CTABand.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import Icon from '../../components/Icon.astro';
+import heroImg from '../../assets/new-construction-exterior-north-county.jpg';
+import { cities, services, business, process } from '../../data/site.js';
+
+export function getStaticPaths() {
+  return cities.map((city) => ({ params: { city: city.slug }, props: { city } }));
+}
+
+const { city } = Astro.props;
+
+const others = cities.filter((c) => c.slug !== city.slug);
+
+const cityFaqs = [
+  {
+    q: `Do you serve all of ${city.name}?`,
+    a: `Yes — every neighborhood in ${city.name}${
+      city.zips.length ? `, including ${city.zips.join(', ')}` : ''
+    }. We are based in Escondido, so ${city.name} is well inside our regular service radius and there is no travel surcharge.`,
+  },
+  {
+    q: `How fast can you get to a job in ${city.name}?`,
+    a: `We can usually walk a ${city.name} job within a few days of your call, and most written quotes go out within 24 hours of that walkthrough. Urgent repairs — an active leak, a hole before a move-in — we do our best to fit in sooner. Call and ask.`,
+  },
+  {
+    q: `Do you do both residential and commercial work in ${city.name}?`,
+    a: `Both. Residential remodels, additions, ADUs, garage conversions and new construction, plus commercial tenant improvements and metal stud partition work.`,
+  },
+  {
+    q: `How much does drywall work cost in ${city.name}?`,
+    a: `It depends on square footage, finish level, texture and ceiling height — a small patch and a Level 5 finish on a two-story entry are very different jobs. Rather than quote a misleading average, we look at the actual space and give you a firm written number, free.`,
+  },
+  {
+    q: `Can you match the texture on my ${city.name} home?`,
+    a: `In nearly every case, yes. Orange peel, knockdown, splatter, skip trowel and Santa Fe are all textures we match regularly. We test the match on a sample board against your wall before touching the repair.`,
+  },
+];
+
+const crumbs = [
+  { name: 'Home', url: `${business.url}/` },
+  { name: 'Service Areas', url: `${business.url}/service-areas` },
+  { name: city.name, url: `${business.url}/drywall-contractor/${city.slug}` },
+];
+
+const title = `Drywall Contractor in ${city.name}, CA | MBM Drywall`;
+const description = `Drywall contractor serving ${city.name}, CA. Installation, taping and finishing, metal stud framing, insulation and repair. Free estimates — (760) 429-6182.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  canonical={`/drywall-contractor/${city.slug}`}
+  schemaType="city"
+  areaName={city.name}
+  breadcrumbs={crumbs}
+  faqs={cityFaqs}
+>
+  <PageHero
+    eyebrow={`${city.county} · Service area`}
+    title={`Drywall Contractor in ${city.name}, California`}
+    sub={city.blurb}
+    image={heroImg}
+    imageAlt={`New construction home in ${city.name}, California ready for drywall installation`}
+    breadcrumbs={crumbs}
+  />
+
+  <!-- ---------- intro + local note ---------- -->
+  <section class="cp section">
+    <div class="wrap cp__grid">
+      <div class="cp__copy prose" data-reveal>
+        <p class="eyebrow">Local drywall crew</p>
+        <h2>Drywall done right in {city.name}</h2>
+        <p>
+          MBM Drywall is a family owned and operated drywall company based in
+          Escondido, about as local to {city.name} as a contractor gets. We
+          handle insulation, metal stud framing, drywall installation and
+          finishing for homeowners, builders and commercial clients throughout{' '}
+          {city.county}.
+        </p>
+        <p>{city.localNote}</p>
+        <p>
+          When you call, you talk to Diego — the owner. He walks the job, writes
+          the quote and runs the crew, which is exactly why the work stays
+          consistent from the first sheet to the final sand.
+        </p>
+
+        {city.neighborhoods?.length > 0 && (
+          <>
+            <h3>Neighborhoods we work in</h3>
+            <ul class="cp__hoods">
+              {city.neighborhoods.map((n) => (<li>{n}</li>))}
+            </ul>
+          </>
+        )}
+
+        {city.zips?.length > 0 && (
+          <p class="cp__zips">
+            <strong>ZIP codes served:</strong> {city.zips.join(' · ')}
+          </p>
+        )}
+      </div>
+
+      <aside class="cp__aside" data-reveal style="--reveal-delay:80ms">
+        <div class="cp__box">
+          <p class="cp__box-kicker">Free estimate in {city.name}</p>
+          <a href={`tel:${business.phoneRaw}`} class="cp__box-phone">{business.phone}</a>
+          <ul class="cp__box-list">
+            <li><Icon name="check" /> No travel surcharge to {city.name}</li>
+            <li><Icon name="check" /> Written quotes, usually within 24 hours</li>
+            <li><Icon name="check" /> Residential &amp; commercial</li>
+            <li><Icon name="check" /> Job site cleaned every single day</li>
+            <li><Icon name="check" /> English &amp; Spanish</li>
+          </ul>
+          <a href="/contact" class="btn btn--block">Request an estimate</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ---------- services in this city ---------- -->
+  <section class="cs section surface-muted">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <p class="eyebrow">Services in {city.name}</p>
+        <h2>What we do for {city.name} customers</h2>
+        <p class="lede">
+          The full interior package handled by one crew — no gaps between
+          subcontractors and one company accountable for the finished wall.
+        </p>
+      </div>
+      <ul class="cs__grid">
+        {services.map((s, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 60}ms`}>
+            <a href={`/services/${s.slug}`}>
+              <span class="cs__icon"><Icon name={s.icon} /></span>
+              <h3>{s.name} in {city.name}</h3>
+              <p>{s.excerpt}</p>
+              <span class="cs__more">
+                Learn more
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ---------- process ---------- -->
+  <section class="cproc section surface-dark noise">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <p class="eyebrow on-dark">How it works</p>
+        <h2>From your call to the final walkthrough</h2>
+      </div>
+      <ol class="cproc__list">
+        {process.map((p, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 70}ms`}>
+            <span>{p.step}</span>
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <ProjectGallery
+    limit={3}
+    eyebrow="Our work"
+    heading={`Recent projects near ${city.name}`}
+    intro="Real job sites from around North County — framing, board and finish. No stock photos of somebody else's work."
+    showCta={false}
+  />
+
+  <FAQ
+    items={cityFaqs}
+    heading={`Drywall in ${city.name} — common questions`}
+    intro="Anything not covered here, just call or text. We do not mind the question."
+  />
+
+  <!-- ---------- form ---------- -->
+  <section class="cform section surface-muted">
+    <div class="wrap cform__grid">
+      <div data-reveal>
+        <p class="eyebrow">Get started</p>
+        <h2>Free estimate for your {city.name} project</h2>
+        <p class="lede">
+          Tell us about the job and add a couple of photos. Most quotes go out
+          within 24 hours, with no obligation attached.
+        </p>
+        <div class="cform__alt">
+          <a href={`tel:${business.phoneRaw}`}>{business.phone}</a>
+          <span>Mon–Fri 7am–5pm · Sat 8am–2pm</span>
+        </div>
+      </div>
+      <div data-reveal style="--reveal-delay:100ms">
+        <QuoteForm defaultCity={city.slug} />
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- nearby cities ---------- -->
+  <section class="cnear section-sm">
+    <div class="wrap">
+      <h2 class="cnear__h">We also serve</h2>
+      <ul class="cnear__list">
+        {others.map((c) => (
+          <li><a href={`/drywall-contractor/${c.slug}`}>Drywall contractor in {c.name}</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CTABand title={`Ready to get your ${city.name} project moving?`} />
+</Base>
+
+<style>
+  .cp__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: clamp(2rem, 1rem + 4vw, 4rem);
+    align-items: start;
+  }
+  @media (max-width: 950px) {
+    .cp__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cp__hoods {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none !important;
+    padding: 0 !important;
+  }
+  .cp__hoods li {
+    padding: 0.4rem 0.85rem;
+    background: var(--compound);
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--slate);
+    margin: 0 !important;
+  }
+  .cp__zips {
+    margin-top: 1.5rem !important;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem !important;
+  }
+  .cp__zips strong {
+    color: var(--ink);
+  }
+
+  @media (min-width: 951px) {
+    .cp__aside {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+  .cp__box {
+    padding: 1.85rem;
+    background: var(--ink);
+    color: #fff;
+    border-radius: var(--radius-lg);
+  }
+  .cp__box-kicker {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red-hot);
+    margin-bottom: 0.5rem;
+  }
+  .cp__box-phone {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: #fff;
+    text-decoration: none;
+    margin-bottom: 1.25rem;
+  }
+  .cp__box-phone:hover {
+    color: var(--red-hot);
+  }
+  .cp__box-list {
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem;
+  }
+  .cp__box-list li {
+    display: grid;
+    grid-template-columns: 17px 1fr;
+    gap: 0.6rem;
+    align-items: start;
+    font-size: 0.89rem;
+    line-height: 1.5;
+    color: #b3bdc9;
+  }
+  .cp__box-list :global(svg) {
+    width: 17px;
+    height: 17px;
+    color: var(--red-hot);
+    margin-top: 3px;
+    stroke-width: 2.6;
+  }
+
+  /* ---- services grid ---- */
+  .cs__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .cs__grid a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.6rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .cs__grid a:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+  .cs__icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius);
+    background: var(--compound);
+    color: var(--red);
+    margin-bottom: 1rem;
+  }
+  .cs__icon :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .cs__grid h3 {
+    font-size: 1.02rem;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+  .cs__grid p {
+    flex: 1;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--slate);
+    margin-bottom: 1.1rem;
+  }
+  .cs__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .cs__more svg {
+    width: 13px;
+    height: 13px;
+    transition: transform 0.2s var(--ease);
+  }
+  .cs__grid a:hover .cs__more svg {
+    transform: translateX(4px);
+  }
+
+  /* ---- process ---- */
+  .cproc__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .cproc__list li {
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--line-dark);
+  }
+  .cproc__list span {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--red-hot);
+    margin-bottom: 0.75rem;
+  }
+  .cproc__list h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.45rem;
+  }
+  .cproc__list p {
+    font-size: 0.89rem;
+    line-height: 1.65;
+    color: #9fabb9;
+  }
+
+  /* ---- form ---- */
+  .cform__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 1rem + 4vw, 4rem);
+    align-items: start;
+  }
+  @media (max-width: 950px) {
+    .cform__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cform__alt {
+    display: flex;
+    flex-direction: column;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .cform__alt a {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .cform__alt a:hover {
+    color: var(--red);
+  }
+  .cform__alt span {
+    font-size: 0.85rem;
+    color: var(--slate-2);
+  }
+
+  /* ---- nearby ---- */
+  .cnear {
+    border-top: 1px solid var(--line);
+  }
+  .cnear__h {
+    font-size: 0.78rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--slate-2);
+    margin-bottom: 1rem;
+  }
+  .cnear__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .cnear__list a {
+    font-size: 0.88rem;
+    color: var(--slate);
+    text-decoration: none;
+  }
+  .cnear__list a:hover {
+    color: var(--red);
+    text-decoration: underline;
+  }
+</style>

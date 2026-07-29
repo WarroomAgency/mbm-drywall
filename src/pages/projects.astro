@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ProjectGallery from '../components/ProjectGallery.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import CTABand from '../components/CTABand.astro';
+import AreaStrip from '../components/AreaStrip.astro';
+import heroImg from '../assets/finished-kitchen-smooth-walls.jpg';
+import { business } from '../data/site.js';
+
+const crumbs = [
+  { name: 'Home', url: `${business.url}/` },
+  { name: 'Projects', url: `${business.url}/projects` },
+];
+---
+
+<Base
+  title="Drywall Projects & Portfolio | MBM Drywall"
+  description="Recent drywall projects from MBM Drywall across North County San Diego: metal stud framing, whole-home remodels and Level 5 smooth finishes."
+  canonical="/projects"
+  breadcrumbs={crumbs}
+>
+  <PageHero
+    eyebrow="Portfolio"
+    title="Work from our job sites"
+    sub="Framing, board and finish from real projects around North County San Diego. Every photo here is ours — no stock shots of someone else's walls."
+    image={heroImg}
+    imageAlt="Finished kitchen with smooth Level 5 drywall walls in North County San Diego"
+    breadcrumbs={crumbs}
+  />
+
+  <ProjectGallery
+    withFilter
+    eyebrow="Gallery"
+    heading="Recent projects"
+    intro="Filter by the kind of work you're planning. Tap any photo for the full story on that job."
+  />
+
+  <BeforeAfter />
+
+  <AreaStrip />
+  <CTABand title="Want to see something like your project?" sub="Tell us what you're planning and we'll send photos of comparable work — plus a free written estimate." />
+</Base>

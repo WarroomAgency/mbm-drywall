@@ -1,0 +1,219 @@
+---
+import Icon from './Icon.astro';
+import { services } from '../data/site.js';
+
+interface Props {
+  slugs?: string[];
+  heading?: string;
+  eyebrow?: string;
+  intro?: string;
+  showAll?: boolean;
+  currentSlug?: string;
+}
+
+const {
+  slugs,
+  heading = 'Everything from the studs to the final sand',
+  eyebrow = 'What we do',
+  intro = 'Four trades under one crew, so nothing falls through the gap between subcontractors. One call, one schedule, one company accountable for the finished wall.',
+  showAll = true,
+  currentSlug,
+} = Astro.props;
+
+const list = (slugs ? services.filter((s) => slugs.includes(s.slug)) : services)
+  .filter((s) => s.slug !== currentSlug);
+
+// Avoid a lone orphan card on the last row: 4 items lay out 4-across (2×2 on
+// tablet), everything else falls back to a 3-column auto grid.
+const wideCols = list.length === 4 ? 4 : 3;
+---
+
+<section class="svc section">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="eyebrow">{eyebrow}</p>
+      <h2>{heading}</h2>
+      <p class="lede">{intro}</p>
+    </div>
+
+    <ul class="svc__grid" style={`--cols:${wideCols}`}>
+      {list.map((s, i) => (
+        <li class="svc__item" data-reveal style={`--reveal-delay:${i * 70}ms`}>
+          <a href={`/services/${s.slug}`} class="svc__card">
+            <span class="svc__num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="svc__icon"><Icon name={s.icon} /></span>
+            <h3>{s.name}</h3>
+            <span class="svc__short">{s.short}</span>
+            <p>{s.excerpt}</p>
+            <span class="svc__more">
+              Learn more
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    {showAll && (
+      <div class="svc__foot" data-reveal>
+        <p>Not sure which one you need? Send a photo and we'll tell you straight.</p>
+        <a href="/contact" class="btn btn--ghost">Ask us about your project</a>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .svc__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  @media (max-width: 1080px) {
+    .svc__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 620px) {
+    .svc__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .svc__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.9rem 1.6rem 1.6rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    overflow: hidden;
+    transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease),
+      border-color 0.28s var(--ease);
+  }
+  .svc__card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease);
+  }
+  .svc__card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+  }
+  .svc__card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .svc__num {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.3rem;
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--compound);
+    transition: color 0.3s var(--ease);
+  }
+  .svc__card:hover .svc__num {
+    color: color-mix(in srgb, var(--red) 14%, transparent);
+  }
+
+  .svc__icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius);
+    background: var(--compound);
+    color: var(--red);
+    margin-bottom: 1.25rem;
+    transition: background 0.3s var(--ease), color 0.3s var(--ease),
+      transform 0.3s var(--ease);
+  }
+  .svc__card:hover .svc__icon {
+    background: var(--red);
+    color: #fff;
+    transform: rotate(-4deg) scale(1.05);
+  }
+  .svc__icon :global(svg) {
+    width: 26px;
+    height: 26px;
+  }
+
+  .svc__card h3 {
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+  .svc__short {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.9rem;
+  }
+  .svc__card p {
+    color: var(--slate);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    flex: 1;
+  }
+  .svc__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .svc__more svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.25s var(--ease);
+  }
+  .svc__card:hover .svc__more {
+    color: var(--red);
+  }
+  .svc__card:hover .svc__more svg {
+    transform: translateX(5px);
+  }
+
+  .svc__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding: 1.5rem 1.75rem;
+    background: var(--compound);
+    border-radius: var(--radius-lg);
+  }
+  .svc__foot p {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+</style>

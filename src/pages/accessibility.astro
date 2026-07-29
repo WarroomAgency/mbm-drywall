@@ -1,0 +1,51 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { business } from '../data/site.js';
+---
+
+<Legal
+  title="Accessibility Statement | MBM Drywall"
+  description="MBM Drywall's commitment to keeping this website usable for everyone, and how to tell us about a barrier."
+  canonical="/accessibility"
+  heading="Accessibility Statement"
+  updated="July 2026"
+>
+  <p>
+    MBM Drywall wants this website to work for everyone, including people using
+    screen readers, keyboard navigation, magnification or reduced-motion
+    settings.
+  </p>
+
+  <h2>What we've done</h2>
+  <ul>
+    <li>Built the site to target WCAG 2.1 Level AA</li>
+    <li>Written descriptive alternative text for every meaningful image</li>
+    <li>Made every interactive element reachable and operable by keyboard, with a visible focus indicator</li>
+    <li>Used semantic headings, landmarks and labelled form fields</li>
+    <li>Checked color contrast against the AA thresholds</li>
+    <li>Honored the "reduce motion" setting — animations are disabled when you have it on</li>
+    <li>Included a skip-to-content link at the top of every page</li>
+  </ul>
+
+  <h2>Where we may fall short</h2>
+  <p>
+    Accessibility is ongoing rather than finished. Some third-party content we
+    embed is not fully under our control, and no automated check catches
+    everything. If you hit a barrier, we want to know.
+  </p>
+
+  <h2>Tell us about a problem</h2>
+  <p>
+    Email <a href={`mailto:${business.email}`}>{business.email}</a> or call
+    <a href={`tel:${business.phoneRaw}`}>{business.phone}</a>. Describe the page
+    and what went wrong and we will fix it as quickly as we can — and in the
+    meantime we will give you the information you were after by phone or email.
+  </p>
+
+  <h2>Getting an estimate another way</h2>
+  <p>
+    If any part of this website is difficult for you to use, call or text
+    <a href={`tel:${business.phoneRaw}`}>{business.phone}</a>. You never have to
+    use the website to get a quote from us.
+  </p>
+</Legal>

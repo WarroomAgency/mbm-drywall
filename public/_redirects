@@ -1,0 +1,8 @@
+# Legacy Wix routes -> rebuilt equivalents (Cloudflare Pages / Netlify fallback)
+/portfolio                /projects            301
+/english-privacy-policy   /privacy-policy      301
+/english-terms-conditions /terms-conditions    301
+/english-refund-policy    /terms-conditions    301
+/accessibility-statement  /accessibility       301
+/home                     /                    301
+/book-online              /contact             301

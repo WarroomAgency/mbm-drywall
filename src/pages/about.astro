@@ -1,0 +1,300 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Process from '../components/Process.astro';
+import Reviews from '../components/Reviews.astro';
+import CTABand from '../components/CTABand.astro';
+import AreaStrip from '../components/AreaStrip.astro';
+import familyImg from '../assets/diego-montes-family-mbm-drywall.jpg';
+import siteImg from '../assets/wood-framing-remodel-rough-in.jpg';
+import heroImg from '../assets/metal-stud-framing-fireplace-wall.jpg';
+import { business } from '../data/site.js';
+
+const crumbs = [
+  { name: 'Home', url: `${business.url}/` },
+  { name: 'About', url: `${business.url}/about` },
+];
+
+const values = [
+  {
+    title: 'The owner is on your job',
+    body: "Diego walks every estimate himself and runs the crew. There is no layer between the person who made you a promise and the people holding the trowels — which is the entire reason the work stays consistent.",
+  },
+  {
+    title: 'Clean sites, every day',
+    body: 'Floors covered, work areas contained with plastic, sanding done with vacuum assist, debris hauled out. You should not be finding drywall dust on your baseboards three weeks after we leave.',
+  },
+  {
+    title: 'Quotes that hold',
+    body: 'You get a written number and a day-by-day schedule before anything starts. If something genuinely changes mid-job we tell you before we do the work, not after.',
+  },
+  {
+    title: 'We say no when we should',
+    body: "If a job needs a licensed abatement contractor, a structural engineer or a trade we don't do, we tell you and point you somewhere good. Taking work we shouldn't is how people get hurt.",
+  },
+];
+---
+
+<Base
+  title="About MBM Drywall | Escondido Drywall Contractor"
+  description="MBM Drywall is a family owned drywall contractor in Escondido, CA with 12+ years in the field across North County San Diego. Meet owner Diego Montes."
+  canonical="/about"
+  breadcrumbs={crumbs}
+>
+  <PageHero
+    eyebrow="About us"
+    title="A family business that lives where it works"
+    sub="MBM Drywall is family owned and operated out of Escondido, California, with more than 12 years of in-field experience across North County San Diego."
+    image={heroImg}
+    imageAlt="Metal stud framing on a North County San Diego remodel by MBM Drywall"
+    breadcrumbs={crumbs}
+  />
+
+  <!-- ---------- story ---------- -->
+  <section class="ab section">
+    <div class="wrap ab__grid">
+      <figure class="ab__figure" data-reveal>
+        <Image
+          src={familyImg}
+          alt="Diego Montes, owner of MBM Drywall, with his wife and daughters in North County San Diego"
+          widths={[420, 700, 1000]}
+          sizes="(max-width: 900px) 92vw, 460px"
+          quality={82}
+        />
+        <figcaption>
+          <strong>Diego Montes</strong>
+          <span>Owner &amp; operator, MBM Drywall</span>
+        </figcaption>
+      </figure>
+
+      <div class="ab__copy prose" data-reveal style="--reveal-delay:100ms">
+        <p class="eyebrow">Our story</p>
+        <h2>Built on the work, not the marketing</h2>
+        <p>
+          MBM Drywall started the way most good trade businesses do — with one
+          person who was good at the work and kept getting called back. Diego
+          spent years on other people's crews learning insulation, framing,
+          hanging and finishing before putting his own name on a truck in
+          Escondido.
+        </p>
+        <p>
+          More than a decade later the company still runs the same way. Diego
+          walks the estimate, writes the quote, and is on the job. The crew is
+          small on purpose: it is the only way to keep the finish consistent
+          from the first sheet to the final sand.
+        </p>
+        <p>
+          The focus has stayed narrow too — insulation, metal stud framing,
+          drywall installation and finishing. Doing four things properly beats
+          claiming twelve. When a job needs a trade outside that list, we say so
+          and point you somewhere good.
+        </p>
+        <p>
+          This is a family business in the literal sense. The name on the truck
+          belongs to a family that lives in North County, whose kids go to
+          school here. That tends to concentrate the mind about doing right by
+          the neighbors.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- numbers ---------- -->
+  <section class="abn section-sm surface-dark noise">
+    <div class="wrap">
+      <ul class="abn__list">
+        {business.trust.map((t, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 80}ms`}>
+            <strong data-count={t.stat}>{t.stat}</strong>
+            <span>{t.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ---------- values ---------- -->
+  <section class="abv section">
+    <div class="wrap abv__grid">
+      <div class="abv__head" data-reveal>
+        <p class="eyebrow">How we work</p>
+        <h2>Four things we won't compromise on</h2>
+        <p class="lede">
+          Drywall is not a complicated trade. It is a detailed one. Almost every
+          bad drywall experience traces back to one of these four things being
+          skipped.
+        </p>
+        <figure class="abv__img">
+          <Image
+            src={siteImg}
+            alt="Interior remodel taken back to the studs with electrical and plumbing rough-in complete"
+            widths={[420, 700, 1000]}
+            sizes="(max-width: 900px) 92vw, 420px"
+            quality={78}
+          />
+        </figure>
+      </div>
+
+      <ol class="abv__list">
+        {values.map((v, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 80}ms`}>
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{v.title}</h3>
+              <p>{v.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Process />
+  <Reviews />
+  <AreaStrip />
+  <CTABand title="Let's talk about your project" />
+</Base>
+
+<style>
+  .ab__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .ab__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ab__figure {
+    position: relative;
+    margin: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  @media (min-width: 901px) {
+    .ab__figure {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+  .ab__figure :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 28%;
+  }
+  .ab__figure figcaption {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 3rem 1.4rem 1.25rem;
+    background: linear-gradient(to top, rgba(10, 13, 18, 0.92), transparent);
+    color: #fff;
+  }
+  .ab__figure strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+  .ab__figure span {
+    font-size: 0.84rem;
+    color: #b6c1cd;
+  }
+
+  /* ---- numbers ---- */
+  .abn__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(50%, 11rem), 1fr));
+    gap: 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .abn__list li {
+    text-align: center;
+  }
+  .abn__list strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 1.6rem + 2.5vw, 3.4rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.4rem;
+  }
+  .abn__list span {
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #9aa6b4;
+  }
+
+  /* ---- values ---- */
+  .abv__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .abv__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .abv__img {
+    margin: 2rem 0 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .abv__img :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  @media (max-width: 900px) {
+    .abv__img {
+      display: none;
+    }
+  }
+
+  .abv__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: v;
+  }
+  .abv__list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .abv__list li:first-child {
+    padding-top: 0;
+  }
+  .abv__list li:last-child {
+    border-bottom: 0;
+  }
+  .abv__list span {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--red);
+    line-height: 1;
+  }
+  .abv__list h3 {
+    margin-bottom: 0.5rem;
+  }
+  .abv__list p {
+    color: var(--slate);
+    line-height: 1.7;
+  }
+</style>

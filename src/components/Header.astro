@@ -1,0 +1,560 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-mbm-drywall.png';
+import { business, primaryNav } from '../data/site.js';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+---
+
+<header class="hdr" id="site-header" data-header>
+  <div class="hdr__bar">
+    <div class="wrap hdr__bar-inner">
+      <p class="hdr__bar-msg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12a8 8 0 11-4.6-7.2"/></svg>
+        Family owned &amp; operated in Escondido — free estimates across North County
+      </p>
+      <div class="hdr__bar-links">
+        <a href={`tel:${business.phoneRaw}`} class="hdr__bar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .3 1.9.6 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.1a2 2 0 012.1-.5c.9.3 1.8.5 2.8.6a2 2 0 011.7 2z"/></svg>
+          {business.phone}
+        </a>
+        <span class="hdr__bar-sep" aria-hidden="true"></span>
+        <a href={`mailto:${business.email}`} class="hdr__bar-link hdr__bar-link--email">{business.email}</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hdr__main">
+    <div class="wrap hdr__inner">
+      <a href="/" class="hdr__logo" aria-label={`${business.name} — home`}>
+        <Image src={logo} alt="MBM Drywall logo" width={132} height={158} loading="eager" densities={[1, 2]} />
+        <span class="hdr__logo-txt">
+          <strong>MBM Drywall</strong>
+          <em>North County San Diego</em>
+        </span>
+      </a>
+
+      <nav class="hdr__nav" aria-label="Primary">
+        <ul class="hdr__list">
+          {primaryNav.map((item) => (
+            <li class={item.children ? 'has-sub' : ''}>
+              <a href={item.href} class:list={['hdr__link', { 'is-active': isActive(item.href) }]}>
+                {item.label}
+                {item.children && (
+                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                )}
+              </a>
+              {item.children && (
+                <div class="submenu">
+                  <ul>
+                    {item.children.map((c) => (
+                      <li><a href={c.href}>{c.label}</a></li>
+                    ))}
+                    <li class="submenu__all"><a href={item.href}>View all {item.label.toLowerCase()} →</a></li>
+                  </ul>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="hdr__cta">
+        <a href={`tel:${business.phoneRaw}`} class="hdr__phone">
+          <span class="hdr__phone-label">Call now</span>
+          <span class="hdr__phone-num">{business.phone}</span>
+        </a>
+        <a href="/contact" class="btn hdr__quote">Free Estimate</a>
+      </div>
+
+      <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="mobile-nav" data-burger>
+        <span class="sr-only">Toggle navigation menu</span>
+        <span class="hdr__burger-box" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile drawer -->
+  <div class="mnav" id="mobile-nav" data-mobile-nav hidden>
+    <div class="mnav__panel">
+      <nav aria-label="Mobile">
+        <ul class="mnav__list">
+          {primaryNav.map((item) => (
+            <li>
+              {item.children ? (
+                <details>
+                  <summary>{item.label}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+                  <ul class="mnav__sub">
+                    <li><a href={item.href}>All {item.label}</a></li>
+                    {item.children.map((c) => (<li><a href={c.href}>{c.label}</a></li>))}
+                  </ul>
+                </details>
+              ) : (
+                <a href={item.href} class:list={{ 'is-active': isActive(item.href) }}>{item.label}</a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mnav__foot">
+        <a href={`tel:${business.phoneRaw}`} class="btn btn--block btn--lg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .3 1.9.6 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.1a2 2 0 012.1-.5c.9.3 1.8.5 2.8.6a2 2 0 011.7 2z"/></svg>
+          {business.phone}
+        </a>
+        <a href="/contact" class="btn btn--ghost btn--block btn--lg">Get a Free Estimate</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  /* ---------- top utility bar ---------- */
+  .hdr__bar {
+    background: var(--ink);
+    color: #c7cfd9;
+    font-size: 0.8rem;
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .hdr__bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 38px;
+  }
+  .hdr__bar-msg {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    letter-spacing: 0.01em;
+  }
+  .hdr__bar-msg svg {
+    width: 15px;
+    height: 15px;
+    color: var(--red-hot);
+    flex: none;
+  }
+  .hdr__bar-links {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .hdr__bar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    font-weight: 600;
+    color: #e6ebf1;
+    transition: color 0.15s;
+  }
+  .hdr__bar-link:hover {
+    color: #fff;
+  }
+  .hdr__bar-link svg {
+    width: 14px;
+    height: 14px;
+  }
+  .hdr__bar-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--line-dark);
+  }
+  @media (max-width: 980px) {
+    .hdr__bar {
+      display: none;
+    }
+  }
+
+  /* ---------- main nav ---------- */
+  .hdr__main {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--line);
+    transition: box-shadow 0.25s var(--ease), background 0.25s var(--ease);
+  }
+  :global(.hdr.is-stuck) .hdr__main {
+    box-shadow: 0 4px 24px rgba(14, 17, 22, 0.09);
+    background: rgba(255, 255, 255, 0.97);
+  }
+  .hdr__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: var(--header-h);
+  }
+
+  .hdr__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    flex: none;
+    margin-right: auto;
+  }
+  .hdr__logo :global(img) {
+    width: auto;
+    height: 46px;
+    object-fit: contain;
+  }
+  .hdr__logo-txt {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .hdr__logo-txt strong {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.06rem;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .hdr__logo-txt em {
+    font-style: normal;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--slate-2);
+  }
+  @media (max-width: 420px) {
+    .hdr__logo-txt em {
+      display: none;
+    }
+  }
+
+  .hdr__list {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin: 0;
+  }
+  .hdr__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--slate);
+    text-decoration: none;
+    border-radius: var(--radius);
+    transition: color 0.15s;
+    white-space: nowrap;
+  }
+  .hdr__link::after {
+    content: '';
+    position: absolute;
+    left: 0.7rem;
+    right: 0.7rem;
+    bottom: 0.15rem;
+    height: 2px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s var(--ease);
+  }
+  .hdr__link:hover,
+  .hdr__link.is-active {
+    color: var(--ink);
+  }
+  .hdr__link:hover::after,
+  .hdr__link.is-active::after {
+    transform: scaleX(1);
+  }
+  .chev {
+    width: 12px;
+    height: 12px;
+    opacity: 0.6;
+    transition: transform 0.2s var(--ease);
+  }
+  .has-sub:hover .chev {
+    transform: rotate(180deg);
+  }
+
+  .has-sub {
+    position: relative;
+  }
+  .submenu {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: -0.5rem;
+    min-width: 250px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 0.4rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.2s var(--ease), transform 0.2s var(--ease),
+      visibility 0.2s;
+  }
+  .has-sub:hover .submenu,
+  .has-sub:focus-within .submenu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .submenu ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .submenu a {
+    display: block;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.87rem;
+    font-weight: 550;
+    color: var(--slate);
+    text-decoration: none;
+    border-radius: var(--radius);
+    transition: background 0.15s, color 0.15s, padding-left 0.15s;
+  }
+  .submenu a:hover {
+    background: var(--compound);
+    color: var(--red);
+    padding-left: 1rem;
+  }
+  .submenu__all {
+    border-top: 1px solid var(--line);
+    margin-top: 0.3rem;
+    padding-top: 0.3rem;
+  }
+  .submenu__all a {
+    font-size: 0.8rem;
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .hdr__cta {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex: none;
+  }
+  .hdr__phone {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    line-height: 1.15;
+    padding-left: 1rem;
+    border-left: 1px solid var(--line);
+  }
+  .hdr__phone-label {
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .hdr__phone-num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.02rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .hdr__quote {
+    padding: 0.72rem 1.15rem;
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 1180px) {
+    .hdr__phone {
+      display: none;
+    }
+  }
+  @media (max-width: 1080px) {
+    .hdr__nav {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .hdr__quote {
+      display: none;
+    }
+  }
+
+  /* ---------- burger ---------- */
+  .hdr__burger {
+    display: none;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.6rem;
+    cursor: pointer;
+  }
+  .hdr__burger-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 22px;
+    height: 16px;
+  }
+  .hdr__burger-box i {
+    display: block;
+    height: 2px;
+    background: var(--ink);
+    border-radius: 2px;
+    transition: transform 0.28s var(--ease), opacity 0.2s var(--ease);
+  }
+  .hdr__burger[aria-expanded='true'] i:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+  .hdr__burger[aria-expanded='true'] i:nth-child(2) {
+    opacity: 0;
+  }
+  .hdr__burger[aria-expanded='true'] i:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+  @media (max-width: 1080px) {
+    .hdr__burger {
+      display: block;
+    }
+  }
+
+  /* ---------- mobile drawer ---------- */
+  .mnav {
+    position: fixed;
+    inset: 0;
+    top: var(--header-h);
+    z-index: 99;
+    background: rgba(14, 17, 22, 0.45);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity 0.25s var(--ease);
+  }
+  .mnav[hidden] {
+    display: none;
+  }
+  .mnav.is-open {
+    opacity: 1;
+  }
+  .mnav__panel {
+    background: #fff;
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+    padding: 1rem 1.25rem 2rem;
+    border-bottom: 1px solid var(--line);
+    transform: translateY(-12px);
+    transition: transform 0.28s var(--ease);
+  }
+  .mnav.is-open .mnav__panel {
+    transform: none;
+  }
+  .mnav__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .mnav__list > li {
+    border-bottom: 1px solid var(--line);
+  }
+  .mnav__list a,
+  .mnav__list summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.95rem 0.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+  .mnav__list summary::-webkit-details-marker {
+    display: none;
+  }
+  .mnav__list summary svg {
+    width: 18px;
+    height: 18px;
+    color: var(--slate-2);
+    transition: transform 0.2s var(--ease);
+  }
+  .mnav__list details[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .mnav__list a.is-active {
+    color: var(--red);
+  }
+  .mnav__sub {
+    list-style: none;
+    padding: 0 0 0.6rem 0.9rem;
+    margin: 0;
+    border-left: 2px solid var(--compound);
+  }
+  .mnav__sub a {
+    font-family: var(--font-body);
+    font-size: 0.94rem;
+    font-weight: 550;
+    color: var(--slate);
+    padding: 0.55rem 0.25rem;
+  }
+  .mnav__foot {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 1.5rem;
+  }
+</style>
+
+<script>
+  const header = document.querySelector('[data-header]');
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+  const drawer = document.querySelector<HTMLElement>('[data-mobile-nav]');
+
+  // Sticky shadow
+  if (header) {
+    const onScroll = () => header.classList.toggle('is-stuck', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  // Mobile drawer
+  if (burger && drawer) {
+    const close = () => {
+      burger.setAttribute('aria-expanded', 'false');
+      drawer.classList.remove('is-open');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        if (burger.getAttribute('aria-expanded') === 'false') drawer.hidden = true;
+      }, 260);
+    };
+    const open = () => {
+      drawer.hidden = false;
+      requestAnimationFrame(() => drawer.classList.add('is-open'));
+      burger.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    };
+
+    burger.addEventListener('click', () =>
+      burger.getAttribute('aria-expanded') === 'true' ? close() : open()
+    );
+    drawer.addEventListener('click', (e) => {
+      if (e.target === drawer) close();
+      if ((e.target as HTMLElement).closest('a')) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') close();
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 1080 && burger.getAttribute('aria-expanded') === 'true') close();
+    });
+  }
+</script>

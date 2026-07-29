@@ -1,0 +1,276 @@
+---
+import { Image } from 'astro:assets';
+import heroImg from '../assets/finished-kitchen-smooth-walls.jpg';
+import { business } from '../data/site.js';
+
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  sub?: string;
+}
+const {
+  eyebrow = 'Escondido · North County San Diego',
+  title,
+  sub,
+} = Astro.props;
+
+const marquee = [
+  'Drywall Installation',
+  'Taping & Finishing',
+  'Metal Stud Framing',
+  'Insulation',
+  'Drywall Repair',
+  'Popcorn Ceiling Removal',
+  'Level 5 Smooth',
+  'Texture Matching',
+];
+---
+
+<section class="hero noise">
+  <div class="hero__bg">
+    <Image
+      src={heroImg}
+      alt="Finished kitchen and great room with smooth Level 5 drywall walls in a North County San Diego home"
+      widths={[640, 1024, 1600, 2000]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      quality={72}
+    />
+  </div>
+
+  <div class="wrap hero__inner">
+    <p class="hero__eyebrow">
+      <span class="hero__dot" aria-hidden="true"></span>
+      {eyebrow}
+    </p>
+
+    <h1 class="hero__title">
+      {title ?? (
+        <>
+          Drywall done right<br />
+          <span class="hero__accent">the first time.</span>
+        </>
+      )}
+    </h1>
+
+    <p class="hero__sub">
+      {sub ??
+        `Insulation, metal stud framing, drywall installation and finishing across North County San Diego. Family owned, ${business.yearsExperience}+ years in the field, and a job site we leave cleaner than we found it.`}
+    </p>
+
+    <div class="hero__actions">
+      <a href="/contact" class="btn btn--lg">
+        Get a Free Estimate
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a href={`tel:${business.phoneRaw}`} class="btn btn--ghost-light btn--lg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .3 1.9.6 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.1a2 2 0 012.1-.5c.9.3 1.8.5 2.8.6a2 2 0 011.7 2z"/></svg>
+        {business.phone}
+      </a>
+    </div>
+
+    <ul class="hero__trust">
+      {business.trust.map((t) => (
+        <li>
+          <strong data-count={t.stat}>{t.stat}</strong>
+          <span>{t.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="hero__marquee" aria-hidden="true">
+    <div class="hero__track">
+      {[0, 1].map(() => (
+        <ul>
+          {marquee.map((m) => (<li>{m}<i>◆</i></li>))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    background: var(--ink);
+    color: #fff;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  .hero__bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+  }
+  .hero__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(105deg, rgba(10, 13, 18, 0.96) 0%, rgba(10, 13, 18, 0.9) 38%, rgba(10, 13, 18, 0.55) 72%, rgba(10, 13, 18, 0.42) 100%),
+      linear-gradient(to top, rgba(10, 13, 18, 0.95), transparent 45%);
+  }
+  @media (max-width: 760px) {
+    .hero__bg::after {
+      background: linear-gradient(180deg, rgba(10, 13, 18, 0.9), rgba(10, 13, 18, 0.94));
+    }
+  }
+
+  .hero__inner {
+    padding-block: clamp(3.5rem, 2rem + 9vw, 8rem) clamp(3rem, 2rem + 5vw, 5.5rem);
+    max-width: 1240px;
+  }
+
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.42rem 0.9rem 0.42rem 0.72rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(6px);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: #e7edf4;
+    margin-bottom: 1.5rem;
+  }
+  .hero__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #35d07f;
+    box-shadow: 0 0 0 0 rgba(53, 208, 127, 0.6);
+    animation: pulse 2.4s infinite;
+  }
+  @keyframes pulse {
+    70% { box-shadow: 0 0 0 8px rgba(53, 208, 127, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(53, 208, 127, 0); }
+  }
+
+  .hero__title {
+    font-size: var(--fs-5xl);
+    max-width: 15ch;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+  }
+  .hero__accent {
+    color: transparent;
+    background: linear-gradient(96deg, var(--red-hot), #ff7a86 60%, var(--red-hot));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .hero__sub {
+    font-size: var(--fs-lg);
+    line-height: 1.6;
+    color: #c8d2dd;
+    max-width: 54ch;
+    margin-bottom: 2.25rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-bottom: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  }
+
+  .hero__trust {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    max-width: 46rem;
+  }
+  @media (max-width: 620px) {
+    .hero__trust {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .hero__trust li {
+    background: rgba(14, 17, 22, 0.72);
+    backdrop-filter: blur(8px);
+    padding: 1.1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .hero__trust strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero__trust span {
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #9aa6b4;
+  }
+
+  /* ---- scrolling service marquee ---- */
+  .hero__marquee {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    padding-block: 0.85rem;
+  }
+  .hero__track {
+    display: flex;
+    width: max-content;
+    animation: scroll 38s linear infinite;
+  }
+  .hero__track ul {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .hero__track li {
+    display: flex;
+    align-items: center;
+    gap: 2.2rem;
+    padding-right: 2.2rem;
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.62);
+    white-space: nowrap;
+  }
+  .hero__track i {
+    font-style: normal;
+    font-size: 0.5rem;
+    color: var(--red-hot);
+  }
+  @keyframes scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__track {
+      animation: none;
+    }
+  }
+</style>

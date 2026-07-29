@@ -1,0 +1,71 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { business } from '../data/site.js';
+---
+
+<Legal
+  title="Terms & Conditions | MBM Drywall"
+  description="Terms governing your use of the MBM Drywall website, and how website estimates and quotes work. MBM Drywall, Escondido, California."
+  canonical="/terms-conditions"
+  heading="Terms & Conditions"
+  updated="July 2026"
+>
+  <p>
+    These terms govern your use of mbmdrywall.com. By using the site you accept
+    them. Work we actually perform is governed by the written contract or
+    estimate you sign — not by this page.
+  </p>
+
+  <h2>Information on this site</h2>
+  <p>
+    We keep the content here accurate and current, but it is provided for general
+    information. Descriptions of services, timelines and processes are typical
+    examples, not promises about your specific project. Nothing on this site is a
+    binding offer or a quote.
+  </p>
+
+  <h2>Estimates</h2>
+  <p>
+    Submitting the form on this site is a request for an estimate. It does not
+    create a contract and does not commit either of us to anything. A binding
+    agreement exists only when we have provided a written estimate or contract
+    and you have accepted it.
+  </p>
+  <p>
+    Estimates given from photographs are preliminary. Final pricing depends on an
+    on-site walkthrough and on conditions that may not be visible until work
+    begins.
+  </p>
+
+  <h2>Intellectual property</h2>
+  <p>
+    The text, layout, logo and project photographs on this site belong to MBM
+    Drywall. Please do not copy or republish them without permission.
+  </p>
+
+  <h2>Third-party links</h2>
+  <p>
+    We link to outside sites such as Google, Facebook and Instagram for
+    convenience. We do not control them and are not responsible for their
+    content or their privacy practices.
+  </p>
+
+  <h2>Limitation of liability</h2>
+  <p>
+    This website is provided "as is". To the extent permitted by law, MBM Drywall
+    is not liable for any loss arising from your use of, or inability to use,
+    this website. This does not limit any of our obligations under a signed
+    contract for work performed.
+  </p>
+
+  <h2>Governing law</h2>
+  <p>
+    These terms are governed by the laws of the State of California.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Questions about these terms: <a href={`mailto:${business.email}`}>{business.email}</a>
+    or <a href={`tel:${business.phoneRaw}`}>{business.phone}</a>.
+  </p>
+</Legal>

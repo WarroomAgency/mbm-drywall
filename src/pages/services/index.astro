@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceGrid from '../../components/ServiceGrid.astro';
+import Process from '../../components/Process.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTABand from '../../components/CTABand.astro';
+import AreaStrip from '../../components/AreaStrip.astro';
+import heroImg from '../../assets/metal-stud-framing-fireplace-wall.jpg';
+import { business, faqs } from '../../data/site.js';
+
+const crumbs = [
+  { name: 'Home', url: `${business.url}/` },
+  { name: 'Services', url: `${business.url}/services` },
+];
+---
+
+<Base
+  title="Drywall Services in North County San Diego | MBM Drywall"
+  description="Drywall installation, taping and finishing, metal stud framing, insulation, repair and popcorn ceiling removal across North County San Diego."
+  canonical="/services"
+  breadcrumbs={crumbs}
+  faqs={faqs.slice(0, 5)}
+>
+  <PageHero
+    eyebrow="Services"
+    title="Drywall services from the studs to the final sand"
+    sub="Six trades, one crew, one company accountable for the finished wall. Residential and commercial work throughout North County San Diego."
+    image={heroImg}
+    imageAlt="Metal stud framing installed over a stone fireplace wall on a North County San Diego remodel"
+    breadcrumbs={crumbs}
+  />
+
+  <ServiceGrid
+    eyebrow="All services"
+    heading="What we do"
+    intro="Every one of these is work we do ourselves, day in and day out. Nothing here is subcontracted out to someone we met last week."
+  />
+
+  <Process />
+  <FAQ items={faqs} />
+  <AreaStrip />
+  <CTABand />
+</Base>

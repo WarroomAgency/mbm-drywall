@@ -1,0 +1,246 @@
+---
+import { business, reviews } from '../data/site.js';
+
+// `reviews` is empty until real Google review text is pasted into
+// src/data/site.js. We never render invented testimonials, and we never emit
+// aggregateRating schema without verifiable review data — Google penalizes it.
+const hasReviews = reviews.length > 0;
+---
+
+<section class="rev section surface-muted" id="reviews">
+  <div class="wrap">
+    <div class="sec-head center" data-reveal>
+      <p class="eyebrow center">Reviews</p>
+      <h2>What customers say</h2>
+      <p class="lede" style="margin-inline:auto">
+        The best measure of a drywall crew is whether the last customer would
+        hire them again. Read what people across North County have said on
+        Google.
+      </p>
+    </div>
+
+    {hasReviews ? (
+      <>
+        <ul class="rev__grid">
+          {reviews.map((r, i) => (
+            <li class="rev__card" data-reveal style={`--reveal-delay:${i * 80}ms`}>
+              <div class="rev__stars" aria-label={`${r.rating} out of 5 stars`}>
+                {Array.from({ length: 5 }).map((_, s) => (
+                  <svg viewBox="0 0 24 24" fill={s < r.rating ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/></svg>
+                ))}
+              </div>
+              <blockquote>{r.text}</blockquote>
+              <footer>
+                <span class="rev__avatar" aria-hidden="true">{r.author.charAt(0)}</span>
+                <span>
+                  <strong>{r.author}</strong>
+                  <em>{r.meta}</em>
+                </span>
+              </footer>
+            </li>
+          ))}
+        </ul>
+        <div class="rev__actions" data-reveal>
+          <a href={business.googleReviewsUrl} class="btn btn--ghost" target="_blank" rel="noopener noreferrer">Read all reviews on Google</a>
+          <a href="/contact" class="btn">Get your free estimate</a>
+        </div>
+      </>
+    ) : (
+      <div class="rev__panel" data-reveal>
+        <div class="rev__panel-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1H12v2.93h5.35c-.23 1.4-1.66 4.1-5.35 4.1a5.98 5.98 0 010-11.96c1.7 0 2.85.73 3.5 1.35l2.39-2.3A9 9 0 1012 21c5.2 0 8.64-3.65 8.64-8.8 0-.6-.07-1.05-.16-1.5l-1.13.4Z"/></svg>
+        </div>
+        <div class="rev__panel-body">
+          <h3>See our reviews on Google</h3>
+          <p>
+            Customers across Escondido, San Marcos, Vista and the rest of North
+            County have shared their experience working with MBM Drywall. Read
+            them for yourself — and if we've worked for you, we'd be grateful
+            if you added yours.
+          </p>
+          <div class="btn-row">
+            <a href={business.googleReviewsUrl} class="btn" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:1.05em;height:1.05em"><path d="M21.35 11.1H12v2.93h5.35c-.23 1.4-1.66 4.1-5.35 4.1a5.98 5.98 0 010-11.96c1.7 0 2.85.73 3.5 1.35l2.39-2.3A9 9 0 1012 21c5.2 0 8.64-3.65 8.64-8.8 0-.6-.07-1.05-.16-1.5l-1.13.4Z"/></svg>
+              Read our Google reviews
+            </a>
+            <a href={business.googleReviewsUrl} class="btn btn--ghost" target="_blank" rel="noopener noreferrer">Leave a review</a>
+          </div>
+        </div>
+      </div>
+    )}
+
+    <ul class="rev__marks" data-reveal>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9"/></svg>
+        <span><strong>Family owned</strong>Diego walks every job himself</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span><strong>On schedule</strong>We show up when we say we will</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2v10"/><path d="M8 12h8l1 4H7l1-4z"/><path d="M7 16l-1 6M12 16v6M17 16l1 6"/></svg>
+        <span><strong>Clean sites</strong>Swept and contained every day</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.7-8 11-4.6-1.3-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span><strong>Firm quotes</strong>Written up front, no surprises</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .rev__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.15rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .rev__card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.75rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .rev__stars {
+    display: flex;
+    gap: 2px;
+    color: #f5a623;
+  }
+  .rev__stars svg {
+    width: 17px;
+    height: 17px;
+  }
+  .rev__card blockquote {
+    margin: 0;
+    flex: 1;
+    color: var(--slate);
+    font-size: 0.97rem;
+    line-height: 1.65;
+  }
+  .rev__card footer {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .rev__avatar {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  .rev__card footer strong {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .rev__card footer em {
+    font-style: normal;
+    font-size: 0.78rem;
+    color: var(--slate-2);
+  }
+  .rev__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+
+  /* --- fallback Google panel --- */
+  .rev__panel {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(1.25rem, 1rem + 2vw, 2.5rem);
+    align-items: center;
+    max-width: 58rem;
+    margin-inline: auto;
+    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  @media (max-width: 640px) {
+    .rev__panel {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+    .rev__panel .btn-row {
+      justify-content: center;
+    }
+  }
+  .rev__panel-badge {
+    display: grid;
+    place-items: center;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: var(--compound);
+    color: #4285f4;
+    margin-inline: auto;
+  }
+  .rev__panel-badge svg {
+    width: 36px;
+    height: 36px;
+  }
+  .rev__panel-body h3 {
+    margin-bottom: 0.6rem;
+  }
+  .rev__panel-body p {
+    color: var(--slate);
+    margin-bottom: 1.4rem;
+    max-width: 52ch;
+  }
+
+  /* --- trust marks --- */
+  .rev__marks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+    margin: clamp(2rem, 1rem + 3vw, 3.5rem) 0 0;
+  }
+  .rev__marks li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 1.15rem 1.25rem;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .rev__marks svg {
+    width: 24px;
+    height: 24px;
+    color: var(--red);
+    flex: none;
+    margin-top: 2px;
+  }
+  .rev__marks strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .rev__marks span {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--slate);
+  }
+</style>

@@ -1,0 +1,56 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Hashed asset filenames — safe to cache forever.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.woff2"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=(), interest-cohort=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+
+# Old Wix URLs -> new equivalents, so existing rankings and links survive.
+[[redirects]]
+  from = "/portfolio"
+  to = "/projects"
+  status = 301
+[[redirects]]
+  from = "/english-privacy-policy"
+  to = "/privacy-policy"
+  status = 301
+[[redirects]]
+  from = "/english-terms-conditions"
+  to = "/terms-conditions"
+  status = 301
+[[redirects]]
+  from = "/english-refund-policy"
+  to = "/terms-conditions"
+  status = 301
+[[redirects]]
+  from = "/accessibility-statement"
+  to = "/accessibility"
+  status = 301
+[[redirects]]
+  from = "/home"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/book-online"
+  to = "/contact"
+  status = 301

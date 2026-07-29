@@ -1,0 +1,928 @@
+---
+import { business, services, cities } from '../data/site.js';
+
+interface Props {
+  compact?: boolean;
+  defaultService?: string;
+  defaultCity?: string;
+}
+const { compact = false, defaultService = '', defaultCity = '' } = Astro.props;
+
+// Configure in .env — see README.
+//   PUBLIC_FORM_ENDPOINT=https://api.web3forms.com/submit
+//   PUBLIC_FORM_KEY=your-access-key
+const endpoint =
+  import.meta.env.PUBLIC_FORM_ENDPOINT || 'https://api.web3forms.com/submit';
+const formKey = import.meta.env.PUBLIC_FORM_KEY || '';
+---
+
+<div class="qf" data-quote-form data-endpoint={endpoint} data-has-key={formKey ? '1' : '0'}>
+  <form
+    class="qf__form"
+    method="POST"
+    action={endpoint}
+    enctype="multipart/form-data"
+    novalidate
+    data-form
+  >
+    <input type="hidden" name="access_key" value={formKey} />
+    <input type="hidden" name="subject" value="New estimate request — mbmdrywall.com" />
+    <input type="hidden" name="from_name" value="MBM Drywall Website" />
+    <input type="hidden" name="redirect" value={`${business.url}/thank-you`} />
+    <!-- honeypot -->
+    <div class="qf__hp" aria-hidden="true">
+      <label for="qf-company">Company (leave blank)</label>
+      <input type="text" id="qf-company" name="botcheck" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <!-- Progress -->
+    <ol class="qf__progress" aria-hidden="true">
+      {['Project', 'Details', 'Contact'].map((label, i) => (
+        <li class:list={['qf__prog', { 'is-active': i === 0 }]} data-prog={i + 1}>
+          <span class="qf__prog-dot">{i + 1}</span>
+          <span class="qf__prog-label">{label}</span>
+        </li>
+      ))}
+    </ol>
+
+    <!-- ---------- Step 1 ---------- -->
+    <fieldset class="qf__step is-active" data-step="1">
+      <legend class="sr-only">Step 1 of 3: your project</legend>
+
+      <div class="qf__field">
+        <span class="qf__label">What do you need? <em>Pick all that apply</em></span>
+        <div class="qf__chips">
+          {services.map((s) => (
+            <label class="qf__chip">
+              <input
+                type="checkbox"
+                name="services"
+                value={s.name}
+                checked={defaultService === s.slug}
+              />
+              <span>{s.name}</span>
+            </label>
+          ))}
+          <label class="qf__chip">
+            <input type="checkbox" name="services" value="Something else" />
+            <span>Something else</span>
+          </label>
+        </div>
+        <p class="qf__error" data-error="services">Choose at least one service.</p>
+      </div>
+
+      <div class="qf__row">
+        <div class="qf__field">
+          <label class="qf__label" for="qf-property">Property type</label>
+          <div class="qf__select">
+            <select id="qf-property" name="property_type" required>
+              <option value="">Select…</option>
+              <option>Single-family home</option>
+              <option>Condo / townhome</option>
+              <option>ADU / garage conversion</option>
+              <option>New construction</option>
+              <option>Commercial / tenant improvement</option>
+              <option>Other</option>
+            </select>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <p class="qf__error" data-error="property_type">Let us know the property type.</p>
+        </div>
+
+        <div class="qf__field">
+          <label class="qf__label" for="qf-city">City</label>
+          <div class="qf__select">
+            <select id="qf-city" name="city" required>
+              <option value="">Select…</option>
+              {cities.map((c) => (
+                <option selected={defaultCity === c.slug}>{c.name}</option>
+              ))}
+              <option>Elsewhere in San Diego County</option>
+            </select>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <p class="qf__error" data-error="city">Which city is the job in?</p>
+        </div>
+      </div>
+
+      <div class="qf__field">
+        <span class="qf__label">How soon?</span>
+        <div class="qf__radios">
+          {['As soon as possible', 'Within a month', '1–3 months out', 'Just pricing it out'].map((t, i) => (
+            <label class="qf__radio">
+              <input type="radio" name="timeline" value={t} required={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))}
+        </div>
+        <p class="qf__error" data-error="timeline">Pick a rough timeline.</p>
+      </div>
+
+      <div class="qf__nav">
+        <span></span>
+        <button type="button" class="btn" data-next>
+          Next: project details
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </fieldset>
+
+    <!-- ---------- Step 2 ---------- -->
+    <fieldset class="qf__step" data-step="2" hidden>
+      <legend class="sr-only">Step 2 of 3: project details</legend>
+
+      <div class="qf__field">
+        <label class="qf__label" for="qf-details">
+          Tell us about the job
+          <em>Rooms, square footage, ceiling height, texture — whatever you know</em>
+        </label>
+        <textarea
+          id="qf-details"
+          name="details"
+          rows="5"
+          required
+          placeholder="e.g. Two bedrooms and a hallway, about 600 sq ft. Popcorn ceilings I want removed and walls re-textured to match the rest of the house. Standard 8 ft ceilings."
+        ></textarea>
+        <p class="qf__error" data-error="details">A sentence or two helps us quote accurately.</p>
+      </div>
+
+      <div class="qf__field">
+        <span class="qf__label">
+          Photos of the space
+          <em>Optional, but it gets you a far more accurate number</em>
+        </span>
+        <label class="qf__drop" data-drop>
+          <input
+            type="file"
+            name="attachment"
+            id="qf-photos"
+            accept="image/*"
+            multiple
+            data-file-input
+          />
+          <span class="qf__drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <span class="qf__drop-text">
+            <strong>Tap to add photos</strong>
+            <em>or drag them here — JPG or PNG, up to 5 files</em>
+          </span>
+        </label>
+        <ul class="qf__thumbs" data-thumbs></ul>
+        <p class="qf__error" data-error="attachment"></p>
+      </div>
+
+      <div class="qf__nav">
+        <button type="button" class="btn btn--ghost" data-prev>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Back
+        </button>
+        <button type="button" class="btn" data-next>
+          Next: your contact info
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </fieldset>
+
+    <!-- ---------- Step 3 ---------- -->
+    <fieldset class="qf__step" data-step="3" hidden>
+      <legend class="sr-only">Step 3 of 3: contact details</legend>
+
+      <div class="qf__row">
+        <div class="qf__field">
+          <label class="qf__label" for="qf-name">Your name</label>
+          <input type="text" id="qf-name" name="name" autocomplete="name" required placeholder="First and last" />
+          <p class="qf__error" data-error="name">We need a name to put on the quote.</p>
+        </div>
+        <div class="qf__field">
+          <label class="qf__label" for="qf-phone">Phone</label>
+          <input type="tel" id="qf-phone" name="phone" autocomplete="tel" required inputmode="tel" placeholder="(760) 000-0000" />
+          <p class="qf__error" data-error="phone">A phone number Diego can reach you on.</p>
+        </div>
+      </div>
+
+      <div class="qf__field">
+        <label class="qf__label" for="qf-email">Email</label>
+        <input type="email" id="qf-email" name="email" autocomplete="email" required placeholder="you@email.com" />
+        <p class="qf__error" data-error="email">Please enter a valid email address.</p>
+      </div>
+
+      <div class="qf__field">
+        <label class="qf__label" for="qf-address">Job address <em>Optional — speeds up scheduling the walkthrough</em></label>
+        <input type="text" id="qf-address" name="address" autocomplete="street-address" placeholder="Street, city" />
+      </div>
+
+      <label class="qf__consent">
+        <input type="checkbox" name="sms_consent" value="Yes" />
+        <span>It's fine to text me about this estimate.</span>
+      </label>
+
+      <div class="qf__nav">
+        <button type="button" class="btn btn--ghost" data-prev>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Back
+        </button>
+        <button type="submit" class="btn btn--lg" data-submit>
+          <span class="qf__submit-label">Send my request</span>
+          <span class="qf__spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <p class="qf__fineprint">
+        No obligation, no pressure, and we never share your details. Prefer to
+        talk? Call <a href={`tel:${business.phoneRaw}`}>{business.phone}</a>.
+      </p>
+    </fieldset>
+
+    <!-- status -->
+    <div class="qf__status" data-status role="status" aria-live="polite" hidden></div>
+  </form>
+
+  <!-- Success -->
+  <div class="qf__done" data-done hidden>
+    <span class="qf__done-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+    </span>
+    <h3>Request sent — thank you</h3>
+    <p>
+      Diego will get back to you shortly, usually the same business day. If it's
+      urgent, call or text <a href={`tel:${business.phoneRaw}`}>{business.phone}</a>.
+    </p>
+    <a href="/projects" class="btn btn--ghost">Browse our recent work</a>
+  </div>
+</div>
+
+<style>
+  .qf {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+  .qf__hp {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  /* ---- progress ---- */
+  .qf__progress {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+  }
+  .qf__prog {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex: 1;
+    position: relative;
+  }
+  .qf__prog:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--line);
+    transition: background 0.3s var(--ease);
+  }
+  .qf__prog.is-done:not(:last-child)::after {
+    background: var(--red);
+  }
+  .qf__prog-dot {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: #fff;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--mute);
+    transition: all 0.28s var(--ease);
+  }
+  .qf__prog.is-active .qf__prog-dot,
+  .qf__prog.is-done .qf__prog-dot {
+    border-color: var(--red);
+    background: var(--red);
+    color: #fff;
+  }
+  .qf__prog-label {
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+    color: var(--mute);
+    white-space: nowrap;
+  }
+  .qf__prog.is-active .qf__prog-label,
+  .qf__prog.is-done .qf__prog-label {
+    color: var(--ink);
+  }
+  @media (max-width: 520px) {
+    .qf__prog-label {
+      display: none;
+    }
+  }
+
+  /* ---- steps ---- */
+  .qf__step {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.4rem;
+  }
+  .qf__step[hidden] {
+    display: none;
+  }
+  .qf__step.is-active {
+    animation: stepIn 0.35s var(--ease);
+  }
+  @keyframes stepIn {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+  }
+
+  .qf__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 560px) {
+    .qf__row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .qf__field {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .qf__label {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .qf__label em {
+    display: block;
+    font-style: normal;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--slate-2);
+    margin-top: 2px;
+  }
+
+  .qf input[type='text'],
+  .qf input[type='tel'],
+  .qf input[type='email'],
+  .qf textarea,
+  .qf select {
+    width: 100%;
+    padding: 0.82rem 0.95rem;
+    background: var(--paper-2);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 0.97rem;
+    transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  }
+  .qf textarea {
+    resize: vertical;
+    min-height: 7rem;
+    line-height: 1.6;
+  }
+  .qf input:focus,
+  .qf textarea:focus,
+  .qf select:focus {
+    outline: none;
+    background: #fff;
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(193, 18, 31, 0.12);
+  }
+  .qf ::placeholder {
+    color: var(--mute);
+  }
+  .qf [aria-invalid='true'] {
+    border-color: var(--red);
+    background: #fff6f6;
+  }
+
+  .qf__select {
+    position: relative;
+  }
+  .qf__select select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.5rem;
+    cursor: pointer;
+  }
+  .qf__select svg {
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--slate-2);
+    pointer-events: none;
+  }
+
+  /* ---- chips & radios ---- */
+  .qf__chips,
+  .qf__radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .qf__chip,
+  .qf__radio {
+    position: relative;
+    cursor: pointer;
+  }
+  .qf__chip input,
+  .qf__radio input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .qf__chip span,
+  .qf__radio span {
+    display: block;
+    padding: 0.6rem 1rem;
+    background: var(--paper-2);
+    border: 1.5px solid var(--line);
+    border-radius: 100px;
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: var(--slate);
+    transition: all 0.18s var(--ease);
+  }
+  .qf__chip:hover span,
+  .qf__radio:hover span {
+    border-color: var(--slate-2);
+  }
+  .qf__chip input:checked + span,
+  .qf__radio input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .qf__chip input:focus-visible + span,
+  .qf__radio input:focus-visible + span {
+    outline: 3px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  /* ---- file drop ---- */
+  .qf__drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 2px dashed var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-2);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .qf__drop:hover,
+  .qf__drop.is-over {
+    border-color: var(--red);
+    background: #fff8f8;
+  }
+  .qf__drop input[type='file'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .qf__drop-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex: none;
+    border-radius: var(--radius);
+    background: #fff;
+    border: 1px solid var(--line);
+    color: var(--red);
+  }
+  .qf__drop-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .qf__drop-text strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .qf__drop-text em {
+    font-style: normal;
+    font-size: 0.81rem;
+    color: var(--slate-2);
+  }
+
+  .qf__thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .qf__thumbs:empty {
+    display: none;
+  }
+  .qf__thumbs li {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .qf__thumbs img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .qf__thumbs button {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(14, 17, 22, 0.82);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* ---- consent, nav, status ---- */
+  .qf__consent {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--slate);
+    cursor: pointer;
+  }
+  .qf__consent input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--red);
+    cursor: pointer;
+  }
+
+  .qf__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+  @media (max-width: 480px) {
+    .qf__nav .btn {
+      flex: 1;
+      padding-inline: 0.9rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  .qf__error {
+    display: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--red);
+  }
+  .qf__error.is-shown {
+    display: block;
+  }
+
+  .qf__fineprint {
+    font-size: 0.82rem;
+    color: var(--slate-2);
+    line-height: 1.6;
+  }
+  .qf__fineprint a {
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  .qf__status {
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: #fff4f4;
+    border: 1px solid #f3c9cc;
+    color: var(--red-deep);
+  }
+
+  .qf__spinner {
+    display: none;
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  [data-submit].is-busy .qf__spinner {
+    display: block;
+  }
+  [data-submit].is-busy {
+    pointer-events: none;
+    opacity: 0.75;
+  }
+
+  /* ---- success ---- */
+  .qf__done[hidden] {
+    display: none;
+  }
+  .qf__done {
+    text-align: center;
+    display: grid;
+    gap: 0.85rem;
+    justify-items: center;
+    padding: 1.5rem 0;
+  }
+  .qf__done-icon {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: #e8f7ee;
+    color: #1a9b52;
+  }
+  .qf__done-icon svg {
+    width: 30px;
+    height: 30px;
+  }
+  .qf__done p {
+    color: var(--slate);
+    max-width: 44ch;
+  }
+  .qf__done a {
+    color: var(--red);
+    font-weight: 600;
+  }
+  .qf__done .btn {
+    margin-top: 0.5rem;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-quote-form]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const steps = [...root.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+    const progs = [...root.querySelectorAll<HTMLElement>('[data-prog]')];
+    const statusEl = root.querySelector<HTMLElement>('[data-status]')!;
+    const doneEl = root.querySelector<HTMLElement>('[data-done]')!;
+    const submitBtn = root.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const hasKey = root.dataset.hasKey === '1';
+    let current = 1;
+
+    // ---------------- validation ----------------
+    const showError = (name: string, show: boolean) => {
+      const el = root.querySelector<HTMLElement>(`[data-error="${name}"]`);
+      el?.classList.toggle('is-shown', show);
+    };
+
+    const validateStep = (n: number) => {
+      const step = steps[n - 1];
+      let ok = true;
+
+      if (n === 1) {
+        const checked = step.querySelectorAll<HTMLInputElement>(
+          'input[name="services"]:checked'
+        ).length;
+        showError('services', checked === 0);
+        if (!checked) ok = false;
+
+        const timeline = step.querySelector<HTMLInputElement>(
+          'input[name="timeline"]:checked'
+        );
+        showError('timeline', !timeline);
+        if (!timeline) ok = false;
+      }
+
+      step
+        .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+          'input[required], select[required], textarea[required]'
+        )
+        .forEach((field) => {
+          if (field.type === 'radio') return;
+          const valid = field.checkValidity() && field.value.trim() !== '';
+          field.setAttribute('aria-invalid', valid ? 'false' : 'true');
+          showError(field.name, !valid);
+          if (!valid) ok = false;
+        });
+
+      return ok;
+    };
+
+    // ---------------- navigation ----------------
+    const goTo = (n: number) => {
+      steps.forEach((s, i) => {
+        const active = i === n - 1;
+        s.hidden = !active;
+        s.classList.toggle('is-active', active);
+      });
+      progs.forEach((p, i) => {
+        p.classList.toggle('is-active', i === n - 1);
+        p.classList.toggle('is-done', i < n - 1);
+      });
+      current = n;
+      const top = root.getBoundingClientRect().top + window.scrollY - 120;
+      if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
+      steps[n - 1].querySelector<HTMLElement>('input, select, textarea')?.focus({
+        preventScroll: true,
+      });
+    };
+
+    root.querySelectorAll('[data-next]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (validateStep(current)) goTo(Math.min(current + 1, steps.length));
+      })
+    );
+    root.querySelectorAll('[data-prev]').forEach((btn) =>
+      btn.addEventListener('click', () => goTo(Math.max(current - 1, 1)))
+    );
+
+    // Clear errors as the user fixes them
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (!t.name) return;
+      if (t.name === 'services') showError('services', false);
+      if (t.name === 'timeline') showError('timeline', false);
+      if (t.checkValidity() && t.value.trim() !== '') {
+        t.setAttribute('aria-invalid', 'false');
+        showError(t.name, false);
+      }
+    });
+
+    // ---------------- photo upload ----------------
+    const fileInput = root.querySelector<HTMLInputElement>('[data-file-input]');
+    const drop = root.querySelector<HTMLElement>('[data-drop]');
+    const thumbs = root.querySelector<HTMLElement>('[data-thumbs]');
+    const MAX_FILES = 5;
+    const MAX_BYTES = 5 * 1024 * 1024;
+    let files: File[] = [];
+
+    const syncInput = () => {
+      if (!fileInput) return;
+      const dt = new DataTransfer();
+      files.forEach((f) => dt.items.add(f));
+      fileInput.files = dt.files;
+    };
+
+    const renderThumbs = () => {
+      if (!thumbs) return;
+      thumbs.innerHTML = '';
+      files.forEach((file, i) => {
+        const li = document.createElement('li');
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.alt = '';
+        img.onload = () => URL.revokeObjectURL(img.src);
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.innerHTML = '&times;';
+        rm.setAttribute('aria-label', `Remove ${file.name}`);
+        rm.addEventListener('click', (e) => {
+          e.preventDefault();
+          files.splice(i, 1);
+          syncInput();
+          renderThumbs();
+        });
+        li.append(img, rm);
+        thumbs.append(li);
+      });
+    };
+
+    const addFiles = (list: FileList | null) => {
+      if (!list) return;
+      let rejected = '';
+      [...list].forEach((f) => {
+        if (files.length >= MAX_FILES) {
+          rejected = `Maximum ${MAX_FILES} photos.`;
+          return;
+        }
+        if (!f.type.startsWith('image/')) {
+          rejected = 'Images only, please.';
+          return;
+        }
+        if (f.size > MAX_BYTES) {
+          rejected = `"${f.name}" is over 5 MB.`;
+          return;
+        }
+        files.push(f);
+      });
+      const err = root.querySelector<HTMLElement>('[data-error="attachment"]');
+      if (err) {
+        err.textContent = rejected;
+        err.classList.toggle('is-shown', Boolean(rejected));
+      }
+      syncInput();
+      renderThumbs();
+    };
+
+    fileInput?.addEventListener('change', () => {
+      const picked = fileInput.files;
+      files = [];
+      addFiles(picked);
+    });
+
+    if (drop) {
+      ['dragenter', 'dragover'].forEach((ev) =>
+        drop.addEventListener(ev, (e) => {
+          e.preventDefault();
+          drop.classList.add('is-over');
+        })
+      );
+      ['dragleave', 'drop'].forEach((ev) =>
+        drop.addEventListener(ev, (e) => {
+          e.preventDefault();
+          drop.classList.remove('is-over');
+        })
+      );
+      drop.addEventListener('drop', (e) => {
+        addFiles((e as DragEvent).dataTransfer?.files ?? null);
+      });
+    }
+
+    // ---------------- submit ----------------
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validateStep(3)) return;
+
+      // Honeypot
+      const bot = form.querySelector<HTMLInputElement>('[name="botcheck"]');
+      if (bot?.value) return;
+
+      statusEl.hidden = true;
+
+      if (!hasKey) {
+        statusEl.hidden = false;
+        statusEl.innerHTML =
+          'The estimate form is not connected yet. Please call or text <a href="tel:+17604296182">(760) 429-6182</a> or email <a href="mailto:diego@mbmdrywall.com">diego@mbmdrywall.com</a> — sorry for the detour.';
+        return;
+      }
+
+      submitBtn.classList.add('is-busy');
+      try {
+        const fd = new FormData(form);
+        fd.delete('redirect'); // we handle success in-page
+        const res = await fetch(form.action, { method: 'POST', body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && (data.success ?? true)) {
+          form.hidden = true;
+          doneEl.hidden = false;
+          doneEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof (window as any).gtag === 'function') {
+            (window as any).gtag('event', 'generate_lead', {
+              event_category: 'quote_form',
+            });
+          }
+        } else {
+          throw new Error(data.message || 'Submission failed');
+        }
+      } catch (err) {
+        statusEl.hidden = false;
+        statusEl.innerHTML =
+          'Something went wrong sending that. Please call or text <a href="tel:+17604296182">(760) 429-6182</a> and we will take care of it.';
+      } finally {
+        submitBtn.classList.remove('is-busy');
+      }
+    });
+  }
+</script>

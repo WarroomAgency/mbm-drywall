@@ -277,9 +277,71 @@ the two critical faces preloaded. Total JS across the site is a few kilobytes.
 Targets WCAG 2.1 AA. Skip link, semantic landmarks, one `<h1>` per page with no
 heading-level skips, visible focus rings, labelled form fields with inline
 error messages, `aria-label` on every icon-only control, and full
-`prefers-reduced-motion` support. Every page was audited programmatically —
-zero missing alts, zero unlabelled inputs, zero unlabelled controls, zero
-heading-order violations.
+`prefers-reduced-motion` support.
+
+---
+
+## Verification
+
+Nothing above is asserted from memory — it is measured. The harness in
+`scripts/` is committed so any of it can be re-run after a change:
+
+```bash
+npm i -D playwright pngjs   # audit-only, deliberately not in package.json
+npm run build
+npm run audit               # seo + responsive + overflow + contrast
+npm run audit:vitals        # LCP / CLS / image loading strategy
+npm run audit:contrast-photos
+```
+
+Playwright and pngjs are **not** listed as devDependencies on purpose: Netlify
+runs `npm install` on every deploy and pulling a browser binary each time would
+slow builds for tooling the client will never run.
+
+| Audit | What it checks | Current result |
+|---|---|---|
+| `audit-responsive` | 320 / 360 / 390 / 430 / 768 / 1024 / 1280 / 1440 / 1920 px — overflow, clipped text, sub-24px pointer targets (WCAG 2.5.8), sub-11px text | **0 issues** |
+| `audit-overflow` | Whether any page *actually* scrolls horizontally, plus elements clipped by their container | **0 pages scroll** |
+| `audit-contrast` | Computes real contrast ratios from the rendered DOM, compositing alpha and walking ancestors for the effective background | **0 failures** |
+| `audit-contrast-over-photos` | Text over hero images: screenshots the region with the text hidden, then compares against both the average *and* the single brightest pixel | **all pass** |
+| `audit-vitals` | LCP element, CLS, and eager/lazy correctness vs. each image's real page position | **CLS 0**, LCP = hero image |
+| `audit-seo` | Per-page title/description length, duplicate titles/descs/H1s, canonical correctness, OG/Twitter completeness, heading order, alt text, `rel=noopener`, JSON-LD required fields, dangling `@id` refs, FAQ-answers-visible-on-page, sitemap vs. built routes | **1 finding** (below) |
+
+The one open finding is `THIN-CONTENT /accessibility 220 words`. That's the
+accessibility statement — a short utility page is the correct length for it, and
+padding it to satisfy a word-count heuristic would make it worse. Left as-is
+deliberately.
+
+### Defects this pass found and fixed
+
+Worth recording, because several were invisible to inspection:
+
+- **Horizontal scroll on 320px phones.** The sticky call bar's four labels set a
+  min-content floor of 357px, dragging the whole document wider than the
+  viewport. Fixed with `min-width: 0` on the grid items plus a shorter label
+  below 360px; `overflow-x: clip` on `html` (not `hidden`, which breaks
+  `position: sticky`) is the backstop.
+- **Clipped button text at 320px.** `.btn` is `white-space: nowrap`, so long
+  labels overflowed their container and got cut off. They now wrap below 430px.
+- **Footer CTA rendered grey-on-red (2.9:1).** `.ftr__col a` out-specified
+  `.btn`'s own colour. Fixed with `:not(.btn)`.
+- **Body font never loaded.** Fontsource registers the family as
+  `'Inter Variable'`, not `'Inter'`, so the stack silently fell through to
+  system sans on every page.
+- **Three gallery thumbnails loaded eagerly ~5,000–8,400px down** the homepage
+  and city pages, competing with the hero for bandwidth. Now opt-in per page
+  via `eagerCount`.
+- **Six contrast failures** on small text: the red accent is only 4.0:1 on the
+  dark sections (now a lightened `--red-on-dark`), and `--slate-2` / `--mute`
+  sat just under 4.5:1 (both re-derived against every surface in use).
+- **Sub-24px pointer targets** in the footer, legal row, nearby-city lists and
+  404 columns.
+- **Duplicate `FAQPage` markup** — the same eight Q&As were emitted on `/`,
+  `/services` and `/contact`. Schema now only ships where the FAQs are unique.
+- **Dead code in the JSON-LD builder**: an unused `orgId` and a
+  `cond ? 'WebPage' : 'WebPage'` no-op. Index pages are now correctly
+  `CollectionPage`, and `dateModified` / `hasMap` / a shared logo `ImageObject`
+  were added.
 
 ### Conversion
 

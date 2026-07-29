@@ -9,6 +9,13 @@ interface Props {
   eyebrow?: string;
   intro?: string;
   showCta?: boolean;
+  /**
+   * How many thumbnails to load eagerly. Default 0 — when the gallery sits
+   * thousands of pixels down a page (home, city pages) eager thumbnails
+   * compete with the hero for bandwidth and hurt LCP. Only /projects, where
+   * the gallery is the page's main content, should raise this.
+   */
+  eagerCount?: number;
 }
 
 const {
@@ -18,6 +25,7 @@ const {
   eyebrow = 'Projects',
   intro = "Real job sites from around North County — framing, board and finish. No stock photos of somebody else's work.",
   showCta = true,
+  eagerCount = 0,
 } = Astro.props;
 
 // Eagerly load every image in src/assets so we can key them by filename.
@@ -82,7 +90,7 @@ const categories = ['All', ...new Set(items.map((p) => p.category))];
                 widths={[380, 640, 900]}
                 sizes="(max-width: 640px) 92vw, (max-width: 1000px) 45vw, 30vw"
                 quality={76}
-                loading={i < 3 ? 'eager' : 'lazy'}
+                loading={i < eagerCount ? 'eager' : 'lazy'}
               />
             )}
             <span class="gal__overlay">
@@ -118,7 +126,15 @@ const categories = ['All', ...new Set(items.map((p) => p.category))];
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
     </button>
     <figure class="lb__figure">
-      <img data-lb-img alt="" />
+      <!-- src is a 1x1 transparent GIF so the element is never a broken image
+           before JS populates it; alt is set alongside src at open time. -->
+      <img
+        data-lb-img
+        alt=""
+        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        width="1600"
+        height="1200"
+      />
       <figcaption>
         <span class="lb__cat" data-lb-cat></span>
         <strong data-lb-title></strong>
@@ -236,9 +252,9 @@ const categories = ['All', ...new Set(items.map((p) => p.category))];
   }
   .gal__cat {
     font-family: var(--font-display);
-    font-size: 0.64rem;
+    font-size: 0.72rem;
     font-weight: 800;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
     color: #ff8a94;
   }

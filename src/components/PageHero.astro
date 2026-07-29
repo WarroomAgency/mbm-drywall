@@ -85,7 +85,15 @@ const {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(100deg, rgba(10, 13, 18, 0.95) 0%, rgba(10, 13, 18, 0.88) 45%, rgba(10, 13, 18, 0.6) 100%);
+    /* Stops raised from .88/.60 — on the brighter city-page photo the small
+       uppercase eyebrow measured only 3.05:1 against the lightest pixel
+       behind it. These values clear AA across every hero image we ship. */
+    background: linear-gradient(100deg, rgba(10, 13, 18, 0.96) 0%, rgba(10, 13, 18, 0.93) 45%, rgba(10, 13, 18, 0.74) 100%);
+  }
+  @media (max-width: 760px) {
+    .phero__bg::after {
+      background: linear-gradient(180deg, rgba(10, 13, 18, 0.95), rgba(10, 13, 18, 0.96));
+    }
   }
   .phero--plain {
     background: linear-gradient(120deg, var(--ink) 0%, var(--ink-3) 100%);

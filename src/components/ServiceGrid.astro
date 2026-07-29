@@ -40,7 +40,7 @@ const wideCols = list.length === 4 ? 4 : 3;
       {list.map((s, i) => (
         <li class="svc__item" data-reveal style={`--reveal-delay:${i * 70}ms`}>
           <a href={`/services/${s.slug}`} class="svc__card">
-            <span class="svc__num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="svc__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <span class="svc__icon"><Icon name={s.icon} /></span>
             <h3>{s.name}</h3>
             <span class="svc__short">{s.short}</span>
@@ -161,7 +161,7 @@ const wideCols = list.length === 4 ? 4 : 3;
   .svc__short {
     display: block;
     font-family: var(--font-display);
-    font-size: 0.7rem;
+    font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;

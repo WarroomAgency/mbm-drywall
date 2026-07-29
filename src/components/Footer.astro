@@ -169,18 +169,23 @@ const year = new Date().getFullYear();
     display: grid;
     gap: 0.55rem;
   }
-  .ftr__col a {
+  /* :not(.btn) matters — otherwise this rule out-specifies .btn's own colour
+     and the footer CTA renders as grey text on red (2.9:1). */
+  .ftr__col a:not(.btn) {
     text-decoration: none;
     color: #a8b3c0;
     transition: color 0.15s, padding-left 0.15s;
     display: inline-block;
+    /* ≥24px pointer target (WCAG 2.5.8) — the text alone is 17–19px. */
+    padding-block: 0.2rem;
   }
-  .ftr__col a:hover {
+  .ftr__col a:not(.btn):hover {
     color: #fff;
     padding-left: 4px;
   }
   .ftr__more {
-    color: var(--red-hot) !important;
+    /* --red-hot is only 4.0:1 on --ink; this lightened red clears AA. */
+    color: var(--red-on-dark) !important;
     font-weight: 650;
   }
   .ftr__big {
@@ -236,7 +241,10 @@ const year = new Date().getFullYear();
   }
   .ftr__legal a {
     text-decoration: none;
-    color: #78838f;
+    color: #8d97a3;
+    display: inline-block;
+    /* 16px of text -> 26px target */
+    padding-block: 0.3rem;
   }
   .ftr__legal a:hover {
     color: #fff;

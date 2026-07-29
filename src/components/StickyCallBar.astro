@@ -24,7 +24,10 @@ const waText = encodeURIComponent(
   </a>
   <a class="callbar__item callbar__item--quote" href="/contact" data-lead="quote">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/></svg>
-    <span>Free Quote</span>
+    <!-- Two labels rather than one shrunk font: at 320px "Free Quote" forces
+         the type down to ~10px, so swap in the shorter word instead. -->
+    <span class="callbar__label--long">Free Quote</span>
+    <span class="callbar__label--short" aria-hidden="true">Quote</span>
   </a>
 </div>
 
@@ -64,16 +67,42 @@ const waText = encodeURIComponent(
     align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 0.6rem 0.25rem 0.65rem;
+    /* min-width:0 lets the grid track actually shrink; without it the longest
+       label ("WhatsApp") sets a min-content floor that pushed the bar to
+       357px at a 320px viewport and gave the whole page horizontal scroll. */
+    min-width: 0;
+    padding: 0.6rem 0.15rem 0.65rem;
     color: #d7dee6;
     text-decoration: none;
-    font-size: 0.66rem;
+    font-size: 0.69rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
     text-transform: uppercase;
     border-right: 1px solid rgba(255, 255, 255, 0.07);
     -webkit-tap-highlight-color: transparent;
     transition: background 0.15s, color 0.15s;
+  }
+  .callbar__item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .callbar__label--short {
+    display: none;
+  }
+  /* Below ~360px swap "Free Quote" for "Quote" so the type can stay at a
+     readable ~11px instead of shrinking to fit. */
+  @media (max-width: 359px) {
+    .callbar__item {
+      letter-spacing: 0;
+    }
+    .callbar__label--long {
+      display: none;
+    }
+    .callbar__label--short {
+      display: block;
+    }
   }
   .callbar__item:last-child {
     border-right: 0;

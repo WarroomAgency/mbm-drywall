@@ -23,10 +23,16 @@ const {
   areaName,
 } = Astro.props;
 
+const path = new URL(url).pathname.replace(/\/$/, '');
+const isCollection = ['/services', '/service-areas', '/projects'].includes(path);
+
 const site = business.url;
-const orgId = `${site}/#organization`;
 const localBizId = `${site}/#localbusiness`;
 const websiteId = `${site}/#website`;
+const logoId = `${site}/#logo`;
+// Static build — "modified" is honestly the build date, which is what a
+// freshness signal should reflect.
+const modified = new Date().toISOString();
 
 const openingHours = business.hours.map((h) => ({
   '@type': 'OpeningHoursSpecification',
@@ -46,9 +52,12 @@ const localBusiness = {
   url: site,
   telephone: business.phoneRaw,
   email: business.email,
-  image: `${site}/og-image.jpg`,
-  logo: { '@type': 'ImageObject', '@id': `${site}/#logo`, url: `${site}/logo.png` },
+  image: { '@id': logoId },
+  logo: { '@id': logoId },
+  hasMap: business.googleReviewsUrl,
   priceRange: '$$',
+  currenciesAccepted: 'USD',
+  paymentAccepted: 'Cash, Check, Credit Card',
   foundingDate: String(business.foundedYear),
   founder: { '@type': 'Person', name: business.owner },
   slogan: business.tagline,
@@ -117,7 +126,19 @@ const website = {
   inLanguage: 'en-US',
 };
 
-const graph: any[] = [localBusiness, website];
+// Declared as its own node so both `image` and `logo` can reference one @id
+// instead of duplicating the object (and so width/height are stated once).
+const logoImage = {
+  '@type': 'ImageObject',
+  '@id': logoId,
+  url: `${site}/og-image.jpg`,
+  contentUrl: `${site}/og-image.jpg`,
+  width: 1200,
+  height: 630,
+  caption: `${business.name} — ${business.tagline}`,
+};
+
+const graph: any[] = [localBusiness, logoImage, website];
 
 // -- Breadcrumbs ---------------------------------------------------------
 if (breadcrumbs.length) {
@@ -177,14 +198,20 @@ if (faqs.length) {
 
 // -- WebPage -------------------------------------------------------------
 graph.push({
-  '@type': type === 'home' ? 'WebPage' : 'WebPage',
+  // CollectionPage is the accurate type for the index pages that list
+  // children (services, service areas, projects); everything else is a plain
+  // WebPage. The previous `x ? 'WebPage' : 'WebPage'` was a no-op.
+  '@type': isCollection ? 'CollectionPage' : 'WebPage',
   '@id': `${url}#webpage`,
   url,
   name,
   description,
   isPartOf: { '@id': websiteId },
   about: { '@id': localBizId },
+  primaryImageOfPage: { '@id': logoId },
+  dateModified: modified,
   inLanguage: 'en-US',
+  ...(breadcrumbs.length ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {}),
 });
 
 const jsonLd = { '@context': 'https://schema.org', '@graph': graph };

@@ -412,7 +412,9 @@ const formKey = import.meta.env.PUBLIC_FORM_KEY || '';
     box-shadow: 0 0 0 3px rgba(193, 18, 31, 0.12);
   }
   .qf ::placeholder {
-    color: var(--mute);
+    /* Placeholder text is text — it has to clear AA too. */
+    color: var(--slate-2);
+    opacity: 1;
   }
   .qf [aria-invalid='true'] {
     border-color: var(--red);

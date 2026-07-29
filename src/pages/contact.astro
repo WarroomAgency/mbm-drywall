@@ -22,7 +22,6 @@ const smsBody = encodeURIComponent("Hi Diego, I'd like a quote on a drywall job.
   description="Get a free drywall estimate from MBM Drywall. Call or text (760) 429-6182, email diego@mbmdrywall.com, or send photos of your project through our quote form."
   canonical="/contact"
   breadcrumbs={crumbs}
-  faqs={faqs.slice(0, 4)}
 >
   <PageHero
     eyebrow="Contact"
@@ -252,8 +251,10 @@ const smsBody = encodeURIComponent("Hi Diego, I'd like a quote on a drywall job.
     color: var(--slate);
   }
   .cf__meta dd a {
+    display: inline-block;
     color: var(--red);
     font-weight: 600;
+    padding-block: 0.25rem;
   }
   .cf__hours-row {
     display: flex;

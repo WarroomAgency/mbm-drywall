@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /thank-you
+
+# /thank-you carries a noindex meta tag. It is deliberately NOT disallowed here:
+# blocking the crawl would stop Google ever reading that noindex.
 
 Sitemap: https://www.mbmdrywall.com/sitemap-index.xml

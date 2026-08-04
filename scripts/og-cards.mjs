@@ -9,6 +9,23 @@ import { services, cities } from '../src/data/site.js';
 // Rotate real job photos so city cards aren't 12 identical images.
 const POOL = ['kitchen', 'framing', 'ceiling', 'exterior', 'rough'];
 
+// ---------------------------------------------------------------------------
+// Photo pairs for design B (the split card).
+//
+// IMPORTANT: only `before` + `after` are a genuine matched pair — the same room
+// photographed at two stages. Everywhere else the two photos are different
+// jobs, so their captions describe *what each photo shows* ("Framing",
+// "Level 5 finish") rather than "Before"/"After". Captioning unrelated photos
+// Before/After would imply a same-job transformation that did not happen.
+// ---------------------------------------------------------------------------
+const PAIRS = {
+  genuineBeforeAfter: { pair: ['before', 'after'], pairLabels: ['Before', 'After'] },
+  framingToFinish: { pair: ['framing', 'kitchen'], pairLabels: ['Framing', 'Level 5 finish'] },
+  roughToFinish: { pair: ['rough', 'kitchen'], pairLabels: ['Rough-in', 'Finished'] },
+  installToFinish: { pair: ['ceiling', 'kitchen'], pairLabels: ['Install', 'Finished'] },
+  newBuild: { pair: ['exterior', 'kitchen'], pairLabels: ['New build', 'Finished'] },
+};
+
 const SERVICE_PHOTO = {
   'drywall-installation': 'ceiling',
   'drywall-finishing-taping': 'kitchen',
@@ -16,6 +33,15 @@ const SERVICE_PHOTO = {
   insulation: 'rough',
   'drywall-repair': 'rough',
   'popcorn-ceiling-removal': 'ceiling',
+};
+
+const SERVICE_PAIR = {
+  'drywall-installation': 'roughToFinish',
+  'drywall-finishing-taping': 'installToFinish',
+  'metal-stud-framing': 'framingToFinish',
+  insulation: 'roughToFinish',
+  'drywall-repair': 'genuineBeforeAfter',
+  'popcorn-ceiling-removal': 'genuineBeforeAfter',
 };
 
 const SERVICE_KICKER = {
@@ -46,6 +72,7 @@ export const CARDS = [
     sub: 'Installation, finishing, framing and insulation across North County San Diego.',
     photo: 'kitchen',
     chips: ['Family owned', '12+ years', 'Free estimates'],
+    ...PAIRS.genuineBeforeAfter,
   },
   {
     file: 'services.jpg',
@@ -54,6 +81,7 @@ export const CARDS = [
     sub: 'Six trades, one crew, one company accountable for the finished wall.',
     photo: 'framing',
     chips: ['Residential', 'Commercial', 'Free estimates'],
+    ...PAIRS.framingToFinish,
   },
   {
     file: 'projects.jpg',
@@ -62,6 +90,7 @@ export const CARDS = [
     sub: 'Framing, board and finish from projects around North County San Diego.',
     photo: 'framing',
     chips: ['Remodels', 'New construction', 'Commercial'],
+    ...PAIRS.roughToFinish,
   },
   {
     file: 'about.jpg',
@@ -70,6 +99,7 @@ export const CARDS = [
     sub: 'Diego walks every estimate himself and runs the crew. That is why the work stays consistent.',
     photo: 'kitchen',
     chips: ['Escondido based', 'Owner on site', 'English & Spanish'],
+    ...PAIRS.genuineBeforeAfter,
   },
   {
     file: 'contact.jpg',
@@ -78,6 +108,7 @@ export const CARDS = [
     sub: 'Call, text, or send a few photos. Most quotes go out within 24 hours.',
     photo: 'ceiling',
     chips: ['No obligation', 'Written quotes', 'Same-day reply'],
+    ...PAIRS.installToFinish,
   },
   {
     file: 'service-areas.jpg',
@@ -86,6 +117,7 @@ export const CARDS = [
     sub: 'Escondido, San Marcos, Vista, Carlsbad, Oceanside, Poway and beyond. No travel surcharge.',
     photo: 'exterior',
     chips: ['12 cities', 'No travel fee', 'Free estimates'],
+    ...PAIRS.newBuild,
   },
   ...services.map((s) => ({
     file: `service-${s.slug}.jpg`,
@@ -94,6 +126,7 @@ export const CARDS = [
     sub: s.excerpt.length > 118 ? s.excerpt.slice(0, 115).trim() + '…' : s.excerpt,
     photo: SERVICE_PHOTO[s.slug] ?? 'kitchen',
     chips: ['North County SD', 'Free estimates'],
+    ...PAIRS[SERVICE_PAIR[s.slug] ?? 'genuineBeforeAfter'],
   })),
   ...cities.map((c, i) => ({
     file: `city-${c.slug}.jpg`,
@@ -102,5 +135,7 @@ export const CARDS = [
     sub: 'Installation, finishing, framing, insulation and repair — with no travel surcharge.',
     photo: POOL[i % POOL.length],
     chips: ['Free estimates', 'Residential & commercial'],
+    // Rotate the pairing so neighbouring city cards don't look identical.
+    ...PAIRS[['genuineBeforeAfter', 'framingToFinish', 'roughToFinish', 'installToFinish'][i % 4]],
   })),
 ];

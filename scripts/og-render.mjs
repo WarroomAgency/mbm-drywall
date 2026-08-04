@@ -93,55 +93,76 @@ h1 em{font-style:normal;color:#ff5765}
 /* ------------------------------------------------------------------ *
  * Design B — before/after: shows the trade instantly.
  * ------------------------------------------------------------------ */
-const designB = ({ kicker, headline, sub }) => `
+const designB = ({ kicker, headline, sub, chips, pair, pairLabels }) => {
+  const [lKey, rKey] = pair ?? ['before', 'after'];
+  const [lLabel, rLabel] = pairLabels ?? ['Before', 'After'];
+  return `
 <style>${BASE_CSS}
 .card{display:block}
 .split{position:absolute;inset:0}
 .half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
-.half img{width:100%;height:100%;object-fit:cover;object-position:center 32%}
+.half img{width:100%;height:100%;object-fit:cover}
+.hL img{object-position:center 38%}
+.hR img{object-position:center 62%}
 .hL{left:0}.hR{right:0}
-.hL::after,.hR::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,17,22,.10) 0%,rgba(14,17,22,.30) 38%,rgba(14,17,22,.72) 62%)}
-.divider{position:absolute;top:-60px;bottom:-60px;left:50%;width:7px;background:#e02233;transform:translateX(-50%) rotate(7deg);z-index:3;box-shadow:0 0 30px rgba(224,34,51,.55)}
+/* Keep the imagery readable at the top, then hand off to the panel scrim. */
+.hL::after,.hR::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(14,17,22,.46) 0%,rgba(14,17,22,.06) 34%,rgba(14,17,22,.06) 100%)}
+.divider{position:absolute;top:-70px;bottom:-70px;left:50%;width:8px;background:#e02233;
+  transform:translateX(-50%) rotate(7deg);z-index:3;box-shadow:0 0 34px rgba(224,34,51,.6)}
+.tag{position:absolute;top:100px;font-family:'Archivo',sans-serif;font-weight:800;font-size:13.5px;
+  letter-spacing:.19em;text-transform:uppercase;padding:8px 15px;border-radius:4px;z-index:4;color:#fff;
+  backdrop-filter:blur(3px)}
+.tagL{right:calc(50% + 34px);background:rgba(10,13,18,.86);border:1px solid rgba(255,255,255,.28)}
+.tagR{left:calc(50% + 34px);background:#c1121f}
+/* Brand sits top-left in its own scrim, clear of the busy jobsite imagery. */
+.brandwrap{position:absolute;top:0;left:0;right:0;z-index:5;padding:24px 40px 46px;
+  background:linear-gradient(180deg,rgba(10,13,18,.9),rgba(10,13,18,.45) 55%,transparent)}
+.brandrow{display:flex;align-items:center;gap:13px}
+.brandrow img{height:60px;width:auto;display:block}
+.bname{font-family:'Archivo',sans-serif;font-weight:800;font-size:25px;letter-spacing:-.03em;line-height:1}
+.bloc{font-size:11.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:#a3aebc;margin-top:4px}
+.panel{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:24px 58px 38px;background:#0a0d12}
+.panel::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:130px;
+  background:linear-gradient(180deg,rgba(10,13,18,0) 0%,rgba(10,13,18,.55) 45%,rgba(10,13,18,.92) 80%,#0a0d12 100%)}
 .panel h1 em{font-style:normal;color:#ff5765}
-.tag{position:absolute;top:30px;font-family:'Archivo',sans-serif;font-weight:800;font-size:14px;letter-spacing:.19em;text-transform:uppercase;padding:8px 15px;border-radius:4px;z-index:4;color:#fff}
-.tagB{left:30px;background:rgba(14,17,22,.88);border:1px solid rgba(255,255,255,.25)}
-.tagA{right:30px;background:#c1121f}
-.panel{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:0 62px 46px;
-  background:linear-gradient(180deg,transparent,rgba(10,13,18,.90) 30%,#0a0d12 62%)}
-.brandrow{display:flex;align-items:center;gap:14px;margin-bottom:20px}
-.brandrow img{height:66px;width:auto;display:block}
-.bname{font-family:'Archivo',sans-serif;font-weight:800;font-size:27px;letter-spacing:-.03em;line-height:1}
-.bloc{font-size:12.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:#94a1b1;margin-top:4px}
-.kicker{font-size:13.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff6b78;margin-bottom:13px}
-h1{font-size:55px;max-width:20ch;margin-bottom:14px}
-.sub{font-size:19px;color:#c3ccd8;max-width:52ch;margin-bottom:22px;line-height:1.4}
-.foot{display:flex;align-items:center;gap:15px}
-.phone{font-family:'Archivo',sans-serif;font-weight:800;font-size:35px;letter-spacing:-.035em}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:#ff6b78;margin-bottom:13px}
+.kicker::before{content:'';width:26px;height:3px;background:#ff6b78;flex:none}
+h1{font-size:54px;max-width:22ch;margin-bottom:20px}
+.sub{font-size:18px;color:#c8d2dd;max-width:58ch;margin-bottom:15px;line-height:1.38}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
+.chip{font-size:12.5px;font-weight:650;color:#dbe2ea;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.07);border-radius:100px;padding:6px 13px}
+.foot{display:flex;align-items:center;gap:15px;border-top:1px solid rgba(255,255,255,.14);padding-top:18px}
+.phone{font-family:'Archivo',sans-serif;font-weight:800;font-size:36px;letter-spacing:-.035em}
 .dot{width:5px;height:5px;border-radius:50%;background:#5a6675}
 .dom{font-size:16.5px;font-weight:600;color:#9aa6b4}
 .topbar{position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,#8d0d17,#e02233 45%,#c1121f);z-index:6}
 </style>
 <div class="card">
   <div class="split">
-    <div class="half hL"><img src="${PHOTOS.before}"></div>
-    <div class="half hR"><img src="${PHOTOS.after}"></div>
+    <div class="half hL"><img src="${PHOTOS[lKey] || PHOTOS.before}"></div>
+    <div class="half hR"><img src="${PHOTOS[rKey] || PHOTOS.after}"></div>
     <div class="divider"></div>
-    <span class="tag tagB">Before</span>
-    <span class="tag tagA">After</span>
+    <span class="tag tagL">${lLabel}</span>
+    <span class="tag tagR">${rLabel}</span>
   </div>
-  <div class="panel">
+  <div class="brandwrap">
     <div class="brandrow">
       <img src="${LOGO}">
       <div><div class="bname">MBM Drywall</div><div class="bloc">Escondido · North County San Diego</div></div>
     </div>
+  </div>
+  <div class="panel">
     <div class="kicker">${kicker}</div>
     <h1 class="display">${headline}</h1>
-    <div class="sub">${sub}</div>
     <div class="foot"><span class="phone">(760) 429-6182</span><span class="dot"></span><span class="dom">mbmdrywall.com</span></div>
   </div>
   <div class="topbar"></div>
   <div class="noise"></div>
 </div>`;
+};
 
 /* ------------------------------------------------------------------ *
  * Design C — type-led: maximum legibility at feed thumbnail size.
@@ -224,6 +245,7 @@ async function main() {
     const chosen = DESIGNS[process.env.OG_DESIGN || 'A'];
     console.log(`Rendering ${CARDS.length} cards with design ${process.env.OG_DESIGN || 'A'}`);
     for (const c of CARDS) {
+      // A and C take a single resolved photo; B resolves its own pair by key.
       await shoot(chosen({ ...c, photo: PHOTOS[c.photo] || PHOTOS.kitchen }), c.file);
     }
   }

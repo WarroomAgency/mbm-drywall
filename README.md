@@ -263,9 +263,24 @@ npm run og          # render the full set into public/og/
 
 The design is selected with one variable — `OG_DESIGN=A|B|C npm run og`:
 
-- **A** (current) — split panel: brand and copy left, job photo right
-- **B** — before/after split, with the divider as the hero
+- **B** (current) — split imagery with the red divider as the hero, brand
+  lockup top-left, solid panel beneath carrying the headline and phone
+- **A** — split panel: brand and copy left, job photo right
 - **C** — type-led, largest headline, photo subdued
+
+B is picture-led on purpose. It carries **no description or chips**, because
+Facebook, LinkedIn, X and WhatsApp all render `og:description` directly beneath
+the image — repeating it inside the card would burn the space the photographs
+need. All card text sits on a solid panel, never over photography, so nothing
+depends on a gradient for legibility.
+
+**On the photo captions:** only `before` + `after` are a genuine matched pair —
+the same room at two stages. Everywhere else the two photos are different jobs,
+so their captions state what each photo *shows* ("Framing", "Level 5 finish",
+"Rough-in") rather than "Before"/"After". Captioning unrelated photos
+Before/After would imply a same-job transformation that did not happen. That
+constraint is documented in `scripts/og-cards.mjs` — please keep it if you add
+pairings.
 
 Card copy lives in `scripts/og-cards.mjs`, next to the design that draws it.
 Headlines there are deliberately shorter than the pages' own H1s, because a

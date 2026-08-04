@@ -30,6 +30,7 @@ const site = business.url;
 const localBizId = `${site}/#localbusiness`;
 const websiteId = `${site}/#website`;
 const logoId = `${site}/#logo`;
+const primaryImageId = `${site}/#primaryimage`;
 // Static build — "modified" is honestly the build date, which is what a
 // freshness signal should reflect.
 const modified = new Date().toISOString();
@@ -52,7 +53,7 @@ const localBusiness = {
   url: site,
   telephone: business.phoneRaw,
   email: business.email,
-  image: { '@id': logoId },
+  image: { '@id': primaryImageId },
   logo: { '@id': logoId },
   hasMap: business.googleReviewsUrl,
   priceRange: '$$',
@@ -126,19 +127,30 @@ const website = {
   inLanguage: 'en-US',
 };
 
-// Declared as its own node so both `image` and `logo` can reference one @id
-// instead of duplicating the object (and so width/height are stated once).
+// `logo` and `image` are different things to Google: logo should be the actual
+// mark (it can appear in knowledge panels), image is the representative photo
+// used in richer surfaces. Two nodes rather than one doing both jobs.
 const logoImage = {
   '@type': 'ImageObject',
   '@id': logoId,
-  url: `${site}/og-image.jpg`,
-  contentUrl: `${site}/og-image.jpg`,
+  url: `${site}/logo.png`,
+  contentUrl: `${site}/logo.png`,
+  width: 427,
+  height: 512,
+  caption: `${business.name} logo`,
+};
+
+const primaryImage = {
+  '@type': 'ImageObject',
+  '@id': primaryImageId,
+  url: `${site}/og/default.jpg`,
+  contentUrl: `${site}/og/default.jpg`,
   width: 1200,
   height: 630,
   caption: `${business.name} — ${business.tagline}`,
 };
 
-const graph: any[] = [localBusiness, logoImage, website];
+const graph: any[] = [localBusiness, logoImage, primaryImage, website];
 
 // -- Breadcrumbs ---------------------------------------------------------
 if (breadcrumbs.length) {
@@ -208,7 +220,7 @@ graph.push({
   description,
   isPartOf: { '@id': websiteId },
   about: { '@id': localBizId },
-  primaryImageOfPage: { '@id': logoId },
+  primaryImageOfPage: { '@id': primaryImageId },
   dateModified: modified,
   inLanguage: 'en-US',
   ...(breadcrumbs.length ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {}),

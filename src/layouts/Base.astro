@@ -20,6 +20,7 @@ interface Props {
   description: string;
   /** Path only, e.g. "/services/insulation" */
   canonical?: string;
+  /** Override the auto-selected share card. Path from site root. */
   ogImage?: string;
   noindex?: boolean;
   schemaType?: 'home' | 'service' | 'city' | 'page';
@@ -33,7 +34,7 @@ const {
   title,
   description,
   canonical,
-  ogImage = '/og-image.jpg',
+  ogImage,
   noindex = false,
   schemaType = 'page',
   breadcrumbs = [],
@@ -45,7 +46,41 @@ const {
 const path = canonical ?? Astro.url.pathname;
 const canonicalUrl = new URL(path, business.url).href.replace(/\/$/, '') || business.url;
 const canonicalHref = path === '/' ? business.url + '/' : canonicalUrl;
-const ogUrl = new URL(ogImage, business.url).href;
+
+// ---------------------------------------------------------------------------
+// Share card selection.
+//
+// Cards are pre-rendered into /public/og by `npm run og` (headless Chromium,
+// real brand fonts). Resolving by route here means a new city or service picks
+// up its own card automatically — no per-page prop to remember, and an
+// explicit `ogImage` still wins if one is passed.
+// ---------------------------------------------------------------------------
+const p = path.replace(/\/$/, '') || '/';
+function cardFor(route: string): string {
+  const m = (re: RegExp, prefix: string) => {
+    const hit = route.match(re);
+    return hit ? `/og/${prefix}${hit[1]}.jpg` : null;
+  };
+  return (
+    m(/^\/services\/([a-z0-9-]+)$/, 'service-') ??
+    m(/^\/drywall-contractor\/([a-z0-9-]+)$/, 'city-') ??
+    {
+      '/': '/og/default.jpg',
+      '/services': '/og/services.jpg',
+      '/service-areas': '/og/service-areas.jpg',
+      '/projects': '/og/projects.jpg',
+      '/about': '/og/about.jpg',
+      '/contact': '/og/contact.jpg',
+    }[route] ??
+    '/og/default.jpg'
+  );
+}
+const ogPath = ogImage ?? cardFor(p);
+const ogUrl = new URL(ogPath, business.url).href;
+
+// Describe what is actually on the card, not a generic brand string — this is
+// what screen readers announce when the link is shared into Slack or Teams.
+const ogAlt = `${business.name} — ${business.tagline}. Drywall contractor serving ${business.areaLabel}. Call ${business.phone}.`;
 ---
 
 <!doctype html>
@@ -78,23 +113,30 @@ const ogUrl = new URL(ogImage, business.url).href;
     <meta name="geo.position" content={`${business.latitude};${business.longitude}`} />
     <meta name="ICBM" content={`${business.latitude}, ${business.longitude}`} />
 
-    <!-- Open Graph -->
+    <!-- Open Graph — Facebook, LinkedIn, WhatsApp, iMessage, Slack -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={business.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalHref} />
     <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:secure_url" content={ogUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${business.name} — ${business.tagline}`} />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta property="og:locale" content="en_US" />
 
-    <!-- Twitter -->
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogUrl} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+
+    <!-- Rich link previews that surface contact details (iMessage, Slack) -->
+    <meta name="apple-mobile-web-app-title" content={business.name} />
+    <meta name="application-name" content={business.name} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

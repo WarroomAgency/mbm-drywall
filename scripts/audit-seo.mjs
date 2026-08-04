@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
 import { readFileSync, readdirSync, existsSync } from 'fs';
+const DIST = new URL('../dist', import.meta.url).pathname;
 import { join } from 'path';
 const server=await serve(4327);
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
@@ -20,7 +21,8 @@ for (const path of pages) {
     return {
       title:document.title, desc:g('meta[name=description]'), canon:g('link[rel=canonical]','href'),
       robots:g('meta[name=robots]'), ogT:g('meta[property="og:title"]'), ogD:g('meta[property="og:description"]'),
-      ogImg:g('meta[property="og:image"]'), ogUrl:g('meta[property="og:url"]'), ogType:g('meta[property="og:type"]'),
+      ogImg:g('meta[property="og:image"]'), twImg:g('meta[name="twitter:image"]'),
+      ogImgType:g('meta[property="og:image:type"]'), ogUrl:g('meta[property="og:url"]'), ogType:g('meta[property="og:type"]'),
       ogAlt:g('meta[property="og:image:alt"]'), twCard:g('meta[name="twitter:card"]'),
       lang:document.documentElement.lang, vp:g('meta[name=viewport]'),
       h1:[...document.querySelectorAll('h1')].map(h=>h.textContent.trim()),
@@ -49,6 +51,14 @@ for (const path of pages) {
   if(!d.ogT||!d.ogD||!d.ogImg||!d.ogUrl) issues.push(`OG-INCOMPLETE ${P}`);
   if(d.ogUrl && d.canon && d.ogUrl!==d.canon) issues.push(`OG-URL≠CANONICAL ${P}`);
   if(!d.ogAlt) issues.push(`NO-OG-ALT ${P}`);
+  // A broken og:image is worse than a plain one — the platform falls back to
+  // scraping a random inline image, or shows nothing at all.
+  for (const u of [d.ogImg, d.twImg].filter(Boolean)) {
+    const rel = u.replace(SITE, '');
+    if (!existsSync(join(DIST, rel))) issues.push(`OG-IMAGE-404 ${P} ${rel}`);
+  }
+  if (d.ogImg && !/^https:\/\//.test(d.ogImg)) issues.push(`OG-IMAGE-NOT-ABSOLUTE ${P}`);
+  if (d.ogImgType !== 'image/jpeg' && d.ogImgType !== 'image/png') issues.push(`OG-IMAGE-NO-TYPE ${P}`);
   if(d.twCard!=='summary_large_image') issues.push(`TW-CARD ${P} "${d.twCard}"`);
   let skips=[]; for(let i=1;i<d.hs.length;i++) if(d.hs[i]-d.hs[i-1]>1) skips.push(d.hs[i-1]+'->'+d.hs[i]);
   if(skips.length) issues.push(`HEADING-SKIP ${P} ${skips.join(',')}`);

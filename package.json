@@ -15,7 +15,9 @@
     "audit:overflow": "node scripts/audit-overflow.mjs",
     "audit:contrast": "node scripts/audit-contrast.mjs",
     "audit:contrast-photos": "node scripts/audit-contrast-over-photos.mjs",
-    "audit:vitals": "node scripts/audit-vitals.mjs"
+    "audit:vitals": "node scripts/audit-vitals.mjs",
+    "og": "node scripts/og-render.mjs",
+    "og:proofs": "node scripts/og-render.mjs --proofs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

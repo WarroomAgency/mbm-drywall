@@ -245,11 +245,46 @@ src/
 
 ## What was built, and why
 
+### Social share cards
+
+Every page has its **own** 1200×630 card — 24 in total: one per service, one
+per city, plus home, services, service areas, projects, about and contact.
+
+They are rendered by headless Chromium from real HTML/CSS
+(`scripts/og-render.mjs`), which means they use the actual brand faces —
+Archivo 800 and Inter — and the real logo. The previous single card was drawn
+with Pillow and silently fell back to DejaVu Sans, which is the main reason it
+looked nothing like the site.
+
+```bash
+npm run og:proofs   # render the 3 design candidates to og-proofs/
+npm run og          # render the full set into public/og/
+```
+
+The design is selected with one variable — `OG_DESIGN=A|B|C npm run og`:
+
+- **A** (current) — split panel: brand and copy left, job photo right
+- **B** — before/after split, with the divider as the hero
+- **C** — type-led, largest headline, photo subdued
+
+Card copy lives in `scripts/og-cards.mjs`, next to the design that draws it.
+Headlines there are deliberately shorter than the pages' own H1s, because a
+share card is read at thumbnail size.
+
+`Base.astro` resolves the right card **by route**, so adding a city or service
+picks one up automatically with no per-page prop to remember. Pass `ogImage` to
+override. `audit-seo` fails if any `og:image` 404s — a broken card is worse
+than a generic one, because the platform falls back to scraping a random inline
+image.
+
 ### SEO
 
 - **Unique title + meta description on every page**, all within Google's
   display limits. The old site had a single title and *no* meta description
   anywhere.
+- Full Open Graph and Twitter card sets: `og:image:secure_url`,
+  `og:image:type`, explicit width/height (so platforms reserve layout before
+  the image loads), and descriptive `og:image:alt` / `twitter:image:alt`.
 - **JSON-LD `@graph`** on every page: `HomeAndConstructionBusiness` +
   `GeneralContractor` with geo coordinates, a 30-mile service radius, opening
   hours and an offer catalogue; plus `Service`, `BreadcrumbList`, `FAQPage` and
